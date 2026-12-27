@@ -52,6 +52,8 @@ header{
 .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .search::before{content:"⌕";position:absolute;left:11px;top:6px;color:var(--ink2);font-size:15px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+.m-only{display:none}
+.tools{display:contents}
 .chip{
   border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:999px;
   padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:.12s;
@@ -64,6 +66,7 @@ header{
 
 /* ---------- 布局 ---------- */
 .wrap{max-width:1220px;margin:0 auto;padding:20px 18px 80px;display:grid;grid-template-columns:228px minmax(0,1fr);gap:26px;align-items:start}
+main{min-width:0}
 aside{position:sticky;top:74px;max-height:calc(100vh - 96px);overflow:auto;padding-right:4px}
 aside h4{margin:14px 0 6px;font-size:11.5px;letter-spacing:.08em;color:var(--ink2);font-weight:700}
 aside h4:first-child{margin-top:0}
@@ -130,10 +133,56 @@ h3.q{margin:2px 0 12px;font-size:16.5px;line-height:1.55}
 .empty{color:var(--ink2);text-align:center;padding:40px 0}
 
 @media (max-width:900px){
-  .wrap{grid-template-columns:1fr;gap:14px;padding-top:14px}
-  aside{position:static;max-height:none;display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .wrap{grid-template-columns:minmax(0,1fr);gap:14px}
+  aside{display:none;position:fixed;top:52px;left:0;right:0;bottom:0;z-index:29;max-height:none;overflow:auto;
+        background:var(--panel);border-top:1px solid var(--line);padding:14px 16px 48px}
   aside.show{display:block}
+  aside .toc a{padding:9px 10px;font-size:14px}
   .brand small{display:none}
+}
+
+@media (max-width:640px){
+  html{-webkit-text-size-adjust:100%}
+  .bar{padding:8px 12px;gap:8px}
+  .m-only{display:inline-flex;align-items:center}
+  .brand{font-size:15.5px}
+  .brand-pre{display:none}
+  .prog .track{display:none}
+  .prog{font-size:12px}
+  .tools{display:none}
+  .tools.open{display:flex;flex-direction:column;gap:8px;width:100%;padding:2px 0 10px}
+  .search{max-width:none;flex:1 1 auto}
+  .search input{font-size:16px;padding:9px 12px 9px 34px}
+  .search::before{top:8px}
+  .chip{padding:7px 12px;font-size:13px}
+  .wrap{padding:14px 12px 72px}
+  .sec-title{margin:20px 0 10px;font-size:13.5px}
+  .panel{padding:14px;border-radius:12px}
+  .card{padding:14px;border-radius:12px;margin:10px 0;scroll-margin-top:64px}
+  .card.open{padding-bottom:16px}
+  .head{gap:6px}
+  .num{font-size:12px;padding:2px 7px}
+  .tag{font-size:11px;padding:1px 7px}
+  .master{font-size:12px}
+  .master input{width:18px;height:18px}
+  h3.q{font-size:16px;margin-bottom:10px}
+  .body{font-size:14.5px;line-height:1.72}
+  .body ul,.body ol{padding-left:1.25em}
+  .body code{white-space:normal;overflow-wrap:anywhere}
+  .body .mn{font-size:13.5px;padding:8px 10px}
+  pre.code{font-size:12px;padding:10px 12px}
+  .tbl{-webkit-overflow-scrolling:touch}
+  .tbl table{font-size:13px}
+  .tbl th,.tbl td{padding:6px 8px;overflow-wrap:anywhere}
+  .tbl td:first-child,.tbl th:first-child{min-width:4.6em}
+  .reveal{padding:8px 14px;font-size:14px}
+}
+
+@media (max-width:360px){
+  .bar{padding:8px 10px;gap:6px}
+  .chip{padding:6px 10px;font-size:12.5px}
+  .brand{font-size:15px}
+  .prog{font-size:11.5px}
 }
 @media print{
   header,aside,.reveal,.master{display:none!important}
@@ -147,21 +196,24 @@ h3.q{margin:2px 0 12px;font-size:16.5px;line-height:1.55}
 <body>
 <header>
   <div class="bar">
-    <div class="brand">微处理器 · <b>简答题背诵</b><small>8 小题 × 5 分 = 40 分 · 要点答到即得分</small></div>
+    <div class="brand"><span class="brand-pre">微处理器 · </span><b>简答题背诵</b><small>8 小题 × 5 分 = 40 分 · 要点答到即得分</small></div>
     <div class="grow"></div>
-    <div class="search"><input id="q" type="search" placeholder="搜索题目或关键词（按 / 聚焦）"></div>
-    <div class="chips" id="starFilter">
-      <button class="chip on" data-v="0">全部</button>
-      <button class="chip" data-v="3">★★★</button>
-      <button class="chip" data-v="2">★★ 及以上</button>
-    </div>
-    <div class="chips">
-      <button class="chip" id="foldAll">遮住全部答案</button>
-      <button class="chip" id="openAll">展开全部答案</button>
-      <button class="chip" id="tocBtn">目录</button>
-      <button class="chip" id="themeBtn">🌙</button>
-    </div>
     <div class="prog"><span class="track"><i id="pbar"></i></span><span id="ptext">0 / 0</span></div>
+    <button class="chip m-only" id="tocBtn" aria-label="打开目录">目录</button>
+    <button class="chip m-only" id="toolsBtn" aria-label="搜索与筛选" aria-expanded="false">筛选 ▾</button>
+    <div class="tools" id="tools">
+      <div class="search"><input id="q" type="search" enterkeyhint="search" placeholder="搜索题目或关键词（按 / 聚焦）"></div>
+      <div class="chips" id="starFilter">
+        <button class="chip on" data-v="0">全部</button>
+        <button class="chip" data-v="3">★★★</button>
+        <button class="chip" data-v="2">★★ 及以上</button>
+      </div>
+      <div class="chips">
+        <button class="chip" id="foldAll">遮住全部答案</button>
+        <button class="chip" id="openAll">展开全部答案</button>
+        <button class="chip" id="themeBtn">🌙</button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -300,10 +352,29 @@ document.getElementById('foldAll').addEventListener('click', () => {
   document.getElementById('main').scrollIntoView({behavior:'smooth', block:'start'});
 });
 document.getElementById('openAll').addEventListener('click', () => cards.forEach(c => c.classList.add('open')));
-document.getElementById('tocBtn').addEventListener('click', () => document.getElementById('side').classList.toggle('show'));
+const tools = document.getElementById('tools');
+const toolsBtn = document.getElementById('toolsBtn');
+const side = document.getElementById('side');
+function setTools(open){
+  tools.classList.toggle('open', open);
+  toolsBtn.classList.toggle('on', open);
+  toolsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  toolsBtn.textContent = open ? '筛选 ▴' : '筛选 ▾';
+}
+toolsBtn.addEventListener('click', () => setTools(!tools.classList.contains('open')));
+document.getElementById('tocBtn').addEventListener('click', () => {
+  const show = !side.classList.contains('show');
+  if(show) setTools(false);
+  side.classList.toggle('show', show);
+  if(show) side.scrollTop = 0;
+});
 document.addEventListener('keydown', e => {
-  if(e.key === '/' && document.activeElement.tagName !== 'INPUT'){ e.preventDefault(); document.getElementById('q').focus(); }
-  if(e.key === 'Escape'){ document.getElementById('q').value=''; state.q=''; applyFilter(); document.getElementById('q').blur(); }
+  if(e.key === '/' && document.activeElement.tagName !== 'INPUT'){ e.preventDefault(); setTools(true); document.getElementById('q').focus(); }
+  if(e.key === 'Escape'){
+    const q = document.getElementById('q');
+    if(q.value || state.q){ q.value=''; state.q=''; applyFilter(); }
+    setTools(false); side.classList.remove('show'); q.blur();
+  }
 });
 
 /* 高亮跳转目标 */
@@ -314,7 +385,7 @@ toc.addEventListener('click', e => {
     const c = cardMap.get(Number(id));
     if(c){ c.classList.add('flash'); setTimeout(()=>c.classList.remove('flash'), 1200); }
   }
-  if(window.innerWidth <= 900) document.getElementById('side').classList.remove('show');
+  if(window.innerWidth <= 900){ document.getElementById('side').classList.remove('show'); }
 });
 
 /* 主题 */
