@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微处理器 · 简答题背诵</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f27; --ink2:#5b6472; --line:#e4e7ec;
+  --brand:#4f46e5; --brand-soft:#eef0ff; --star:#e0a300; --ok:#0f9d58; --ok-soft:#e6f6ee;
+  --code-bg:#f1f3f7; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.05);
+}
+html[data-theme="dark"]{
+  --bg:#12141a; --panel:#191c24; --ink:#e8eaef; --ink2:#a3acbb; --line:#2a2f3a;
+  --brand:#8b87ff; --brand-soft:#20223a; --star:#f0b429; --ok:#4ade80; --ok-soft:#16281f;
+  --code-bg:#222732; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+code{
+  font-family:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace; font-size:.88em;
+  background:var(--code-bg); padding:.1em .38em; border-radius:5px; white-space:nowrap;
+}
+pre.code{
+  background:var(--code-bg); border-radius:10px; padding:12px 14px; overflow:auto;
+  font-family:"Cascadia Mono",Consolas,monospace; font-size:13px; line-height:1.7;
+}
+pre.code code{background:none;padding:0;white-space:pre}
+
+/* ---------- 顶栏 ---------- */
+header{
+  position:sticky; top:0; z-index:30; background:var(--bg);
+  background:color-mix(in srgb,var(--bg) 97%,transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+}
+.bar{max-width:1220px;margin:0 auto;padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;font-size:15px;letter-spacing:.2px;white-space:nowrap}
+.brand b{color:var(--brand)}
+.brand small{display:block;font-weight:500;color:var(--ink2);font-size:11px;letter-spacing:0}
+.grow{flex:1 1 auto}
+.search{position:relative;flex:1 1 220px;max-width:340px}
+.search input{
+  width:100%;padding:8px 12px 8px 32px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);color:var(--ink);font:inherit;font-size:13.5px;outline:none;
+}
+.search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.search::before{content:"⌕";position:absolute;left:11px;top:6px;color:var(--ink2);font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:999px;
+  padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:.12s;
+}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.prog{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.prog .track{width:110px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog .track i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+
+/* ---------- 布局 ---------- */
+.wrap{max-width:1220px;margin:0 auto;padding:20px 18px 80px;display:grid;grid-template-columns:228px minmax(0,1fr);gap:26px;align-items:start}
+aside{position:sticky;top:74px;max-height:calc(100vh - 96px);overflow:auto;padding-right:4px}
+aside h4{margin:14px 0 6px;font-size:11.5px;letter-spacing:.08em;color:var(--ink2);font-weight:700}
+aside h4:first-child{margin-top:0}
+.toc a{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:8px;font-size:13px;color:var(--ink2);line-height:1.45}
+.toc a:hover{background:var(--panel);color:var(--brand)}
+.toc a .n{font-variant-numeric:tabular-nums;color:var(--ink2);min-width:18px;font-size:12px}
+.toc a .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toc a.done{color:var(--ok)}
+.toc a.done .n::after{content:" ✓"}
+.toc a.star3{color:var(--ink)}
+.toc a.star3 .n{color:var(--star)}
+
+/* ---------- 卡片 ---------- */
+.sec-title{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:14px;font-weight:800}
+.sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec-title small{font-weight:500;color:var(--ink2);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 8px;font-size:17px}
+.panel p{margin:.5em 0}
+.panel .mn{margin:.7em 0}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow);scroll-margin-top:112px}
+.card.hide{display:none}
+.card:target,.card.flash{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.num{
+  font-variant-numeric:tabular-nums;font-weight:800;font-size:12.5px;color:var(--brand);
+  background:var(--brand-soft);border-radius:8px;padding:2px 8px;
+}
+.stars{color:var(--star);font-size:12.5px;letter-spacing:1px}
+.tag{font-size:11.5px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tag.src{border-style:dashed}
+.master{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);cursor:pointer;user-select:none}
+.master input{width:16px;height:16px;accent-color:var(--ok);cursor:pointer}
+.card.done{border-left:4px solid var(--ok)}
+.card.done .master{color:var(--ok);font-weight:600}
+h3.q{margin:2px 0 12px;font-size:16.5px;line-height:1.55}
+.body{display:none;border-top:1px dashed var(--line);padding-top:12px}
+.card.open .body{display:block}
+.body p{margin:.55em 0}
+.body .lbl{font-size:13px;letter-spacing:.02em;color:var(--brand);margin:.9em 0 .3em}
+.body .lbl strong{color:var(--brand)}
+.body strong{color:var(--ink);font-weight:700}
+.body em{color:var(--ink2)}
+.body ul,.body ol{margin:.3em 0 .6em;padding-left:1.35em}
+.body li{margin:.28em 0}
+.body li::marker{color:var(--ink2)}
+.body .mn{
+  background:var(--brand-soft);border-radius:10px;padding:9px 12px;font-size:14px;margin:.9em 0;
+}
+.tbl{overflow-x:auto;margin:.6em 0;}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--code-bg);font-weight:700;white-space:nowrap}
+.reveal{
+  display:none;margin-top:4px;border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand);
+  border-radius:9px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;
+}
+.card:not(.open) .reveal{display:inline-block}
+.card:not(.open){padding-bottom:14px}
+.chev{margin-left:6px}
+.card.open .chev::before{content:"▾"}
+.card:not(.open) .chev::before{content:"▸"}
+.empty{color:var(--ink2);text-align:center;padding:40px 0}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:14px;padding-top:14px}
+  aside{position:static;max-height:none;display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+  aside.show{display:block}
+  .brand small{display:none}
+}
+@media print{
+  header,aside,.reveal,.master{display:none!important}
+  .wrap{display:block;padding:0;max-width:none}
+  .card .body{display:block!important}
+  .card{box-shadow:none;break-inside:avoid;page-break-inside:avoid;border-color:#ccc}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">微处理器 · <b>简答题背诵</b><small>8 小题 × 5 分 = 40 分 · 要点答到即得分</small></div>
+    <div class="grow"></div>
+    <div class="search"><input id="q" type="search" placeholder="搜索题目或关键词（按 / 聚焦）"></div>
+    <div class="chips" id="starFilter">
+      <button class="chip on" data-v="0">全部</button>
+      <button class="chip" data-v="3">★★★</button>
+      <button class="chip" data-v="2">★★ 及以上</button>
+    </div>
+    <div class="chips">
+      <button class="chip" id="foldAll">遮住全部答案</button>
+      <button class="chip" id="openAll">展开全部答案</button>
+      <button class="chip" id="tocBtn">目录</button>
+      <button class="chip" id="themeBtn">🌙</button>
+    </div>
+    <div class="prog"><span class="track"><i id="pbar"></i></span><span id="ptext">0 / 0</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside id="side"><div class="toc" id="toc"></div></aside>
+  <main id="main"></main>
+</div>
+
+<script>
+const DATA = {"intro": "<ul><li><strong>每题 5 分 = 写 4～6 个小点<\/strong>，每点一个关键词打头，后面跟一句解释。<\/li><li><strong>顺序固定<\/strong>：① 先写一句话定义（或英文全称）→ ② 分点列要点 → ③ 最后补一句\"作用/应用/评价\"。<\/li><li>只背下面<strong>加粗的关键词<\/strong>，考场上用关键词扩写成完整句即可。<\/li><li>卷面：<code>1. 2. 3.<\/code> 分条写，别写成一大坨。<\/li><\/ul><p><strong>时间不够时，优先背这 8 道（四套卷高频 + 录音点名）：<\/strong><br>嵌入式系统定义与特点 → 冯诺依曼与三大总线 → RISC 与 CISC → 哈佛与冯诺依曼 → 单工/半双工/全双工 + 异步帧 → 中断与中断嵌套 → DMA → ARM 七种异常与向量。<\/p>", "sections": [{"title": "第一部分　高频必背", "items": [{"id": 1, "q": "什么是嵌入式系统（嵌入式计算机）？主要特点？", "stars": 3, "src": "卷二", "chap": "第1章 概述", "html": "<p class=\"lbl\"><strong>一句话定义<\/strong><\/p><p><strong>以应用为中心、以计算机技术为基础，软硬件可裁剪<\/strong>，适应应用系统对<strong>功能、可靠性、成本、体积、功耗<\/strong>严格要求的<strong>专用计算机系统<\/strong>。<br>等价说法：<strong>以各种形态嵌入到对象体系中的专用计算机系统<\/strong>。<br><strong>特点（背 6 点，答 4～5 点即可）<\/strong><\/p><ol><li><strong>专用<\/strong> —— 面向特定应用，是专用计算机系统，不是通用机。<\/li><li><strong>多技术结合<\/strong> —— 计算机技术 + 半导体技术 + 电子技术 + 各行业具体应用相结合的产物。<\/li><li><strong>量体裁衣<\/strong> —— 软硬件必须高效率设计、去除冗余，同样的硅片面积上实现更高性能。<\/li><li><strong>软件固化<\/strong> —— 多数固化在 ROM 中，要求高质量高可靠；很多应用要求<strong>实时处理<\/strong>。<\/li><li><strong>与产品同步<\/strong> —— 与应用有机结合，升级换代跟着产品走，生命周期较长。<\/li><li><strong>无自开发能力<\/strong> —— 用户通常不能修改其中程序功能，必须有专门开发工具和环境（选择题常考的反面）。<\/li><\/ol><p class=\"mn\"><strong>口诀<\/strong>：<strong>专、裁、低、实、可、无<\/strong><br>= 专用性 / 软硬件可裁剪 / 低功耗 / 实时性强 / 可靠性高 / <strong>无自开发能力<\/strong>。<\/p>", "text": "什么是嵌入式系统（嵌入式计算机）？主要特点？   一句话定义    以应用为中心、以计算机技术为基础，软硬件可裁剪 ，适应应用系统对 功能、可靠性、成本、体积、功耗 严格要求的 专用计算机系统 。 等价说法： 以各种形态嵌入到对象体系中的专用计算机系统 。  特点（背 6 点，答 4～5 点即可）     专用  —— 面向特定应用，是专用计算机系统，不是通用机。   多技术结合  —— 计算机技术 + 半导体技术 + 电子技术 + 各行业具体应用相结合的产物。   量体裁衣  —— 软硬件必须高效率设计、去除冗余，同样的硅片面积上实现更高性能。   软件固化  —— 多数固化在 rom 中，要求高质量高可靠；很多应用要求 实时处理 。   与产品同步  —— 与应用有机结合，升级换代跟着产品走，生命周期较长。   无自开发能力  —— 用户通常不能修改其中程序功能，必须有专门开发工具和环境（选择题常考的反面）。    口诀 ： 专、裁、低、实、可、无  = 专用性 / 软硬件可裁剪 / 低功耗 / 实时性强 / 可靠性高 /  无自开发能力 。 "}, {"id": 2, "q": "什么是 SoC？什么是 IP 核？IP 核有哪三种实现形式？", "stars": 2, "src": "卷一", "chap": "第1章 概述", "html": "<ul><li><strong>SoC<\/strong> = System on Chip，<strong>片上系统 / 系统级芯片<\/strong>：单块芯片上集成一个微电子应用产品所需的<strong>全部功能系统<\/strong>。<\/li><li><strong>IP 核<\/strong>：满足特定规范和要求、<strong>能在设计中反复复用<\/strong>的功能模块。<\/li><li><strong>三种实现形式<\/strong>：<strong>软核、固核、硬核<\/strong>（按可修改性/固化程度从软到硬）。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>软 → 固 → 硬<\/strong>（越往硬越难改、越专用）。<\/p>", "text": "什么是 soc？什么是 ip 核？ip 核有哪三种实现形式？    soc  = system on chip， 片上系统 / 系统级芯片 ：单块芯片上集成一个微电子应用产品所需的 全部功能系统 。   ip 核 ：满足特定规范和要求、 能在设计中反复复用 的功能模块。   三种实现形式 ： 软核、固核、硬核 （按可修改性/固化程度从软到硬）。    口诀 ： 软 → 固 → 硬 （越往硬越难改、越专用）。 "}, {"id": 3, "q": "说明 RISC 与 CISC 的区别（至少 4 方面，写出英文全称）", "stars": 3, "src": "卷一 + 录音\"一定掌握\"", "chap": "第2章 结构", "html": "<p class=\"lbl\"><strong>英文全称（必写）<\/strong><\/p><ul><li><strong>RISC<\/strong> = Reduced Instruction Set Computer，<strong>精简指令集计算机<\/strong>，典型代表 <strong>ARM<\/strong>。<\/li><li><strong>CISC<\/strong> = Complex Instruction Set Computer，<strong>复杂指令集计算机<\/strong>，典型代表 <strong>x86 / 8086<\/strong>。<\/li><\/ul><p class=\"lbl\"><strong>六个对比维度（口诀：思、令、路、流、控、软）<\/strong><\/p><div class=\"tbl\"><table><thead><tr><th>维度<\/th><th>CISC<\/th><th>RISC<\/th><\/tr><\/thead><tbody><tr><td><strong>思<\/strong> 设计思想<\/td><td>一条指令完成复杂操作，追求指令功能强、程序短<\/td><td>只保留使用频度高的<strong>简单指令<\/strong>，复杂功能由简单指令组合实现，优化交给<strong>编译程序<\/strong><\/td><\/tr><tr><td><strong>令<\/strong> 指令系统<\/td><td>指令<strong>多<\/strong>、格式多样、<strong>长度不固定<\/strong>、寻址方式多、执行时间差异大<\/td><td>指令<strong>少<\/strong>、格式规整、<strong>长度固定<\/strong>（ARM 状态 32 位、Thumb 16 位）、寻址简单、多为<strong>单周期<\/strong>完成<\/td><\/tr><tr><td><strong>路<\/strong> 数据通路<\/td><td>大多数指令<strong>可直接访问存储器<\/strong>，通用寄存器少<\/td><td><strong>Load/Store 结构<\/strong>：只有 LDR/STR 访存，运算在寄存器间进行，通用寄存器<strong>多<\/strong><\/td><\/tr><tr><td><strong>流<\/strong> 流水线<\/td><td>规整性差，<strong>不利于流水线<\/strong><\/td><td>规整、执行时间基本一致，<strong>便于流水线与超标量<\/strong><\/td><\/tr><tr><td><strong>控<\/strong> 控制器<\/td><td>多采用<strong>微程序控制<\/strong><\/td><td>多采用<strong>硬连逻辑<\/strong>控制<\/td><\/tr><tr><td><strong>软<\/strong> 复杂性<\/td><td>复杂在<strong>硬件<\/strong>（控制器）<\/td><td>复杂在<strong>软件<\/strong>（编译程序优化）<\/td><\/tr><\/tbody><\/table><\/div><p class=\"mn\"><strong>口诀<\/strong>：<strong>思、令、路、流、控、软<\/strong>（答出任意 4 个就满分）。<\/p>", "text": "说明 risc 与 cisc 的区别（至少 4 方面，写出英文全称）   英文全称（必写）     risc  = reduced instruction set computer， 精简指令集计算机 ，典型代表  arm 。   cisc  = complex instruction set computer， 复杂指令集计算机 ，典型代表  x86 / 8086 。    六个对比维度（口诀：思、令、路、流、控、软）       维度  cisc  risc       思  设计思想  一条指令完成复杂操作，追求指令功能强、程序短  只保留使用频度高的 简单指令 ，复杂功能由简单指令组合实现，优化交给 编译程序      令  指令系统  指令 多 、格式多样、 长度不固定 、寻址方式多、执行时间差异大  指令 少 、格式规整、 长度固定 （arm 状态 32 位、thumb 16 位）、寻址简单、多为 单周期 完成     路  数据通路  大多数指令 可直接访问存储器 ，通用寄存器少   load/store 结构 ：只有 ldr/str 访存，运算在寄存器间进行，通用寄存器 多      流  流水线  规整性差， 不利于流水线   规整、执行时间基本一致， 便于流水线与超标量      控  控制器  多采用 微程序控制   多采用 硬连逻辑 控制     软  复杂性  复杂在 硬件 （控制器）  复杂在 软件 （编译程序优化）       口诀 ： 思、令、路、流、控、软 （答出任意 4 个就满分）。 "}, {"id": 4, "q": "什么是哈佛结构？与冯·诺依曼结构的主要区别？", "stars": 3, "src": "卷一、卷四", "chap": "第2章 结构", "html": "<p><strong>一句话<\/strong>：哈佛结构把<strong>指令存储器和数据存储器分开<\/strong>，各自有独立总线。<br><strong>区别（4 个维度：存、线、时、用）<\/strong><\/p><ol><li><strong>存<\/strong> —— 冯：指令与数据放在<strong>同一存储器<\/strong>；哈佛：指令存储器与数据存储器<strong>分开<\/strong>。<\/li><li><strong>线<\/strong> —— 冯：共用<strong>同一套地址总线和数据总线<\/strong>；哈佛：有<strong>独立的指令总线和数据总线<\/strong>（程序读、数据读、数据写通路分开）。<\/li><li><strong>时<\/strong> —— 冯：取指令与取数据只能<strong>分时进行<\/strong>（串行，存在<strong>\"冯·诺依曼瓶颈\"<\/strong>）；哈佛：可以<strong>同时取指和取数<\/strong>，并行性高、带宽大。<\/li><li><strong>用<\/strong> —— 冯：通用计算机主存结构（8086/x86）；哈佛：<strong>DSP、单片机、ARM 片内<\/strong>的指令/数据分离结构。<\/li><li><strong>评价<\/strong> —— 哈佛速度快，但<strong>总线多、硬件复杂、成本高<\/strong>。<\/li><\/ol><p class=\"mn\"><strong>口诀<\/strong>：<strong>存分、线分、同时、DSP<\/strong>。<br><strong>顺带记住冯·诺依曼的五大部分与三大总线（卷二、卷四都考）<\/strong><\/p><ul><li>五大部分：<strong>运算器、控制器、存储器、输入设备、输出设备<\/strong>，<strong>以存储器为中心<\/strong>。<\/li><li>三大总线：<ul><li><strong>AB 地址总线<\/strong>：<strong>单向<\/strong>，由 CPU 发出，传送要访问的存储单元/I/O 端口地址；<strong>n 根地址线可寻址 2ⁿ 个单元<\/strong>。<\/li><li><strong>DB 数据总线<\/strong>：<strong>双向<\/strong>，在 CPU、存储器、I/O 之间传送<strong>数据与指令<\/strong>；位数 = 数据通路宽度。<\/li><li><strong>CB 控制总线<\/strong>：传送<strong>控制信号与状态信号<\/strong>，CPU 发出读/写命令，外设回送状态。<\/li><\/ul><li><strong>一句话串起来<\/strong>：<strong>CPU 通过 AB 发出地址选中单元 → 通过 CB 判定是读还是写 → 数据经 DB 传送。<\/strong><\/li><\/li><\/ul>", "text": "什么是哈佛结构？与冯·诺依曼结构的主要区别？   一句话 ：哈佛结构把 指令存储器和数据存储器分开 ，各自有独立总线。  区别（4 个维度：存、线、时、用）     存  —— 冯：指令与数据放在 同一存储器 ；哈佛：指令存储器与数据存储器 分开 。   线  —— 冯：共用 同一套地址总线和数据总线 ；哈佛：有 独立的指令总线和数据总线 （程序读、数据读、数据写通路分开）。   时  —— 冯：取指令与取数据只能 分时进行 （串行，存在 \"冯·诺依曼瓶颈\" ）；哈佛：可以 同时取指和取数 ，并行性高、带宽大。   用  —— 冯：通用计算机主存结构（8086/x86）；哈佛： dsp、单片机、arm 片内 的指令/数据分离结构。   评价  —— 哈佛速度快，但 总线多、硬件复杂、成本高 。    口诀 ： 存分、线分、同时、dsp 。  顺带记住冯·诺依曼的五大部分与三大总线（卷二、卷四都考）    五大部分： 运算器、控制器、存储器、输入设备、输出设备 ， 以存储器为中心 。  三大总线：   ab 地址总线 ： 单向 ，由 cpu 发出，传送要访问的存储单元/i/o 端口地址； n 根地址线可寻址 2ⁿ 个单元 。   db 数据总线 ： 双向 ，在 cpu、存储器、i/o 之间传送 数据与指令 ；位数 = 数据通路宽度。   cb 控制总线 ：传送 控制信号与状态信号 ，cpu 发出读/写命令，外设回送状态。    一句话串起来 ： cpu 通过 ab 发出地址选中单元 → 通过 cb 判定是读还是写 → 数据经 db 传送。    "}, {"id": 5, "q": "什么是总线？计算机系统为什么采用总线结构？", "stars": 2, "src": "卷三", "chap": "第4章 总线", "html": "<ul><li><strong>总线<\/strong>：各模块之间传送信息的<strong>一组公用信号线<\/strong>，由 AB、DB、CB 组成；特点是<strong>公用性和共享性<\/strong>，同一时刻只能有一个主模块驱动总线。<\/li><li><strong>为什么采用总线（4 点：数、省、扩、标）<\/strong><ol><li><strong>数<\/strong> —— 若点对点直连，L 个模块需 <strong>L(L−1)/2<\/strong> 组连线；M 个发送、N 个接收需 <strong>M×N<\/strong> 组连线，连线数随模块数<strong>急剧增加<\/strong>。<\/li><li><strong>省<\/strong> —— 用一组总线就能实现任意模块间传送，<strong>大大减少连线数与接口引脚数<\/strong>。<\/li><li><strong>扩<\/strong> —— <strong>降低成本<\/strong>，便于<strong>模块化设计、扩充和升级<\/strong>。<\/li><li><strong>标<\/strong> —— 便于制定<strong>统一总线标准<\/strong>，不同厂商部件能互连互换。<\/li><\/ol><li><strong>补充<\/strong>：总线是共享资源，多个主模块同时请求要<strong>总线仲裁<\/strong>，并按<strong>时序控制<\/strong>完成传送。<\/li><\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>数、省、扩、标<\/strong>。<\/p>", "text": "什么是总线？计算机系统为什么采用总线结构？    总线 ：各模块之间传送信息的 一组公用信号线 ，由 ab、db、cb 组成；特点是 公用性和共享性 ，同一时刻只能有一个主模块驱动总线。   为什么采用总线（4 点：数、省、扩、标）    数  —— 若点对点直连，l 个模块需  l(l−1)/2  组连线；m 个发送、n 个接收需  m×n  组连线，连线数随模块数 急剧增加 。   省  —— 用一组总线就能实现任意模块间传送， 大大减少连线数与接口引脚数 。   扩  ——  降低成本 ，便于 模块化设计、扩充和升级 。   标  —— 便于制定 统一总线标准 ，不同厂商部件能互连互换。    补充 ：总线是共享资源，多个主模块同时请求要 总线仲裁 ，并按 时序控制 完成传送。     口诀 ： 数、省、扩、标 。 "}, {"id": 6, "q": "单工、半双工、全双工的区别？各举例？USB 属于哪一种？", "stars": 3, "src": "卷二、卷四", "chap": "第4章 总线", "html": "<div class=\"tbl\"><table><thead><tr><th>方式<\/th><th>定义<\/th><th>例子<\/th><\/tr><\/thead><tbody><tr><td><strong>单工 simplex<\/strong><\/td><td>只有一条传输线，<strong>只能单向<\/strong>传送 A→B<\/td><td>广播、计算机→显示器<\/td><\/tr><tr><td><strong>半双工 half-duplex<\/strong><\/td><td><strong>同一条传输线<\/strong>既发又收，可双向但<strong>同一时刻只能一个方向<\/strong>，需收/发开关切换<\/td><td>对讲机<\/td><\/tr><tr><td><strong>全双工 full-duplex<\/strong><\/td><td>收发<strong>各用一条独立传输线<\/strong>，双方<strong>可同时<\/strong>发送和接收<\/td><td>电话、手机；<strong>SPI、RS-232 均为全双工<\/strong><\/td><\/tr><\/tbody><\/table><\/div><ul><li><strong>USB<\/strong>：<strong>半双工<\/strong>的<strong>异步串行总线<\/strong>，采用<strong>主从结构<\/strong>。<\/li><li>全称补充：USB = <strong>Universal Serial Bus（通用串行总线）<\/strong>。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>广播（单）→ 对讲机（半）→ 电话（全）<\/strong>；<strong>USB 是半双工<\/strong>。<\/p>", "text": "单工、半双工、全双工的区别？各举例？usb 属于哪一种？      方式  定义  例子       单工 simplex   只有一条传输线， 只能单向 传送 a→b  广播、计算机→显示器     半双工 half-duplex    同一条传输线 既发又收，可双向但 同一时刻只能一个方向 ，需收/发开关切换  对讲机     全双工 full-duplex   收发 各用一条独立传输线 ，双方 可同时 发送和接收  电话、手机； spi、rs-232 均为全双工         usb ： 半双工 的 异步串行总线 ，采用 主从结构 。  全称补充：usb =  universal serial bus（通用串行总线） 。    口诀 ： 广播（单）→ 对讲机（半）→ 电话（全） ； usb 是半双工 。 "}, {"id": 7, "q": "同步串行与异步串行通信的区别？异步一帧由哪些部分组成？起始位、停止位作用？", "stars": 3, "src": "卷四 + 卷一", "chap": "第4章 总线", "html": "<p class=\"lbl\"><strong>同步 vs 异步（比 5 项：单位、时钟、同步、间隔、校验/效率）<\/strong><\/p><div class=\"tbl\"><table><thead><tr><th>比较项<\/th><th><strong>同步<\/strong>串行<\/th><th><strong>异步<\/strong>串行<\/th><\/tr><\/thead><tbody><tr><td>传送单位<\/td><td>数据块（连续字符块）<\/td><td>字符（<strong>帧<\/strong>）<\/td><\/tr><tr><td>时钟<\/td><td>用<strong>同一时钟<\/strong>（须送时钟或同步字符），收发时钟 = 波特率<\/td><td><strong>无公共时钟线<\/strong>，各用本地时钟（时钟 = <strong>n × 波特率<\/strong>，n = 16/32/64）<\/td><\/tr><tr><td>同步方式<\/td><td>同步字符（单/双）或 SDLC/HDLC 标志<\/td><td><strong>起始位下降沿 + 停止位<\/strong>，每个字符重新同步<\/td><\/tr><tr><td>字符间隔<\/td><td>字符间<strong>不得有空隙<\/strong>，否则失步<\/td><td>字符间<strong>可有任意空闲间隔<\/strong><\/td><\/tr><tr><td>校验/效率<\/td><td>常用 <strong>CRC<\/strong>，附加信息少、效率高，适合大批量、网络传输<\/td><td><strong>奇偶校验<\/strong>，附加位多、效率低，适合<strong>点对点、间断数据<\/strong>（键盘、终端、RS-232C）<\/td><\/tr><\/tbody><\/table><\/div><p class=\"lbl\"><strong>异步一帧（必背顺序）<\/strong><\/p><p><strong>起始位（1 位，低电平）→ 数据位（5～8 位，低位在前）→ 可选 1 位奇偶校验位 → 停止位（1/1.5/2 位，高电平）<\/strong><\/p><ul><li><strong>起始位作用<\/strong>：其<strong>下降沿<\/strong>通知接收方一个新字符到达，接收方据此开始用本地采样时钟逐位采样；每个字符都重新同步，<strong>误差不会累积<\/strong>。<\/li><li><strong>停止位作用<\/strong>：标志一个字符<strong>结束<\/strong>，强制总线回到<strong>空闲高电平<\/strong>，使接收方能可靠检测下一个字符起始位的下降沿；同时给接收方留出处理当前字符、准备接收下一字符的最小时间。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>起（低）→ 数（低位在前）→ 校（可选）→ 停（高）<\/strong>；<strong>异步靠起停、同步靠时钟<\/strong>。<\/p>", "text": "同步串行与异步串行通信的区别？异步一帧由哪些部分组成？起始位、停止位作用？   同步 vs 异步（比 5 项：单位、时钟、同步、间隔、校验/效率）       比较项   同步 串行   异步 串行      传送单位  数据块（连续字符块）  字符（ 帧 ）    时钟  用 同一时钟 （须送时钟或同步字符），收发时钟 = 波特率   无公共时钟线 ，各用本地时钟（时钟 =  n × 波特率 ，n = 16/32/64）    同步方式  同步字符（单/双）或 sdlc/hdlc 标志   起始位下降沿 + 停止位 ，每个字符重新同步    字符间隔  字符间 不得有空隙 ，否则失步  字符间 可有任意空闲间隔     校验/效率  常用  crc ，附加信息少、效率高，适合大批量、网络传输   奇偶校验 ，附加位多、效率低，适合 点对点、间断数据 （键盘、终端、rs-232c）       异步一帧（必背顺序）    起始位（1 位，低电平）→ 数据位（5～8 位，低位在前）→ 可选 1 位奇偶校验位 → 停止位（1/1.5/2 位，高电平）     起始位作用 ：其 下降沿 通知接收方一个新字符到达，接收方据此开始用本地采样时钟逐位采样；每个字符都重新同步， 误差不会累积 。   停止位作用 ：标志一个字符 结束 ，强制总线回到 空闲高电平 ，使接收方能可靠检测下一个字符起始位的下降沿；同时给接收方留出处理当前字符、准备接收下一字符的最小时间。    口诀 ： 起（低）→ 数（低位在前）→ 校（可选）→ 停（高） ； 异步靠起停、同步靠时钟 。 "}, {"id": 8, "q": "静态 RAM 与动态 RAM 的主要区别？DRAM 为什么必须定时刷新？", "stars": 3, "src": "卷一、卷四", "chap": "第5章 存储", "html": "<ul><li><strong>存储元<\/strong> —— <strong>SRAM<\/strong> 用<strong>双稳态触发器<\/strong>（<strong>6 个 MOS 管<\/strong>的六管静态存储单元）保存 0/1；<strong>DRAM<\/strong> 用<strong>单管 + 电容<\/strong>（<strong>1 个 MOS 管 + 1 个电容<\/strong>），靠电容上的电荷表示信息。<\/li><li><strong>特点<\/strong> —— SRAM <strong>速度快、集成度低、功耗和价格高<\/strong>，常用作 <strong>cache<\/strong>；DRAM <strong>集成度高、速度较低、价格低<\/strong>，常用作<strong>主存<\/strong>。<\/li><li><strong>是否刷新<\/strong> —— SRAM 只要不断电信息就不丢失，<strong>无需刷新<\/strong>；DRAM <strong>必须定时刷新<\/strong>。<\/li><li><strong>为什么必须刷新（3 句）<\/strong><ol><li>电容存在<strong>漏电流<\/strong>，所存电荷随时间<strong>泄漏<\/strong>；<\/li><li>长时间不刷新，电压会下降到<strong>无法正确判别逻辑状态<\/strong>，信息丢失；<\/li><li>DRAM 读出是<strong>破坏性读出<\/strong>，读后须重写恢复 → 必须在刷新周期内<strong>按行读出并重写<\/strong>（刷新放大器完成，<strong>行选择线有效、列选择线无效<\/strong>）。<\/li><\/ol><\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>六管静态、单管动态；静态快贵做 cache，动态密廉做内存；漏电 + 破坏读 → 必须刷新。<\/strong><\/p>", "text": "静态 ram 与动态 ram 的主要区别？dram 为什么必须定时刷新？    存储元  ——  sram  用 双稳态触发器 （ 6 个 mos 管 的六管静态存储单元）保存 0/1； dram  用 单管 + 电容 （ 1 个 mos 管 + 1 个电容 ），靠电容上的电荷表示信息。   特点  —— sram  速度快、集成度低、功耗和价格高 ，常用作  cache ；dram  集成度高、速度较低、价格低 ，常用作 主存 。   是否刷新  —— sram 只要不断电信息就不丢失， 无需刷新 ；dram  必须定时刷新 。   为什么必须刷新（3 句）   电容存在 漏电流 ，所存电荷随时间 泄漏 ；  长时间不刷新，电压会下降到 无法正确判别逻辑状态 ，信息丢失；  dram 读出是 破坏性读出 ，读后须重写恢复 → 必须在刷新周期内 按行读出并重写 （刷新放大器完成， 行选择线有效、列选择线无效 ）。      口诀 ： 六管静态、单管动态；静态快贵做 cache，动态密廉做内存；漏电 + 破坏读 → 必须刷新。  "}, {"id": 9, "q": "RAM 与 ROM 各有哪些种类？各有什么特点？", "stars": 2, "src": "卷四", "chap": "第5章 存储", "html": "<p class=\"lbl\"><strong>RAM（随机存取存储器，易失：断电信息丢失）<\/strong><\/p><ul><li><strong>SRAM<\/strong>：六管触发器，<strong>快<\/strong>、集成度低、<strong>不用刷新<\/strong>，用于 cache。<\/li><li><strong>DRAM<\/strong>：单管 + 电容，<strong>集成度高<\/strong>、速度较低、便宜，<strong>要刷新<\/strong>，用于主存。<\/li><\/ul><p class=\"lbl\"><strong>ROM（只读存储器，非易失：断电信息不丢）<\/strong><\/p><div class=\"tbl\"><table><thead><tr><th>种类<\/th><th>关键特点<\/th><\/tr><\/thead><tbody><tr><td><strong>掩膜 ROM（Mask ROM）<\/strong><\/td><td>内容<strong>由厂家制造时写入<\/strong>，用户不能改写，成本低，适合大批量<\/td><\/tr><tr><td><strong>PROM<\/strong><\/td><td>用户用编程器<strong>一次写入<\/strong>（熔丝烧断），出厂内容全 1<\/td><\/tr><tr><td><strong>EPROM（UVEPROM）<\/strong><\/td><td><strong>紫外线擦除<\/strong>（约 20～30 min）后可重写；未写入时各单元为<strong>全 1（FFH）<\/strong><\/td><\/tr><tr><td><strong>EEPROM（E²PROM）<\/strong><\/td><td><strong>电擦除<\/strong>（隧道效应），可<strong>在线按字节改写<\/strong>，擦写次数有限<\/td><\/tr><tr><td><strong>Flash 闪存<\/strong><\/td><td><strong>电擦除、非易失、可整片/按块擦除<\/strong>，速度快、密度高，用于固件、U 盘、SD 卡<\/td><\/tr><\/tbody><\/table><\/div><p class=\"mn\"><strong>口诀<\/strong>：ROM 家族 <strong>掩、P、E、E、Flash<\/strong>；<strong>只有 RAM 掉电会丢信息<\/strong>。<\/p>", "text": "ram 与 rom 各有哪些种类？各有什么特点？   ram（随机存取存储器，易失：断电信息丢失）     sram ：六管触发器， 快 、集成度低、 不用刷新 ，用于 cache。   dram ：单管 + 电容， 集成度高 、速度较低、便宜， 要刷新 ，用于主存。    rom（只读存储器，非易失：断电信息不丢）       种类  关键特点       掩膜 rom（mask rom）   内容 由厂家制造时写入 ，用户不能改写，成本低，适合大批量     prom   用户用编程器 一次写入 （熔丝烧断），出厂内容全 1     eprom（uveprom）    紫外线擦除 （约 20～30 min）后可重写；未写入时各单元为 全 1（ffh）      eeprom（e²prom）    电擦除 （隧道效应），可 在线按字节改写 ，擦写次数有限     flash 闪存    电擦除、非易失、可整片/按块擦除 ，速度快、密度高，用于固件、u 盘、sd 卡       口诀 ：rom 家族  掩、p、e、e、flash ； 只有 ram 掉电会丢信息 。 "}, {"id": 10, "q": "什么是中断？与程序查询方式相比有什么优点？简述中断处理的过程。", "stars": 3, "src": "卷二、卷四", "chap": "第6章 I/O", "html": "<p><strong>定义<\/strong>：CPU 正在执行程序时，由于<strong>内部或外部事件（中断源）<\/strong>的请求，<strong>暂停现行程序<\/strong>，转去执行相应的<strong>中断服务子程序<\/strong>，处理完后<strong>返回原程序被中断处<\/strong>继续执行。<br><strong>优点（对比程序查询方式：查询是 CPU 忙等待，实时性差、效率低）<\/strong><\/p><ol><li><strong>实时响应<\/strong> —— CPU 与外设之间、外设与外设之间可<strong>并行工作<\/strong>。<\/li><li><strong>效率高<\/strong> —— 无需 CPU 反复查询，<strong>提高 CPU 利用率<\/strong>。<\/li><li><strong>能及时处理故障和紧急事件<\/strong>，适合 <strong>CPU 任务繁忙而数据传送不频繁<\/strong>的场合。<\/li><\/ol><p class=\"lbl\"><strong>中断处理过程（五步，口诀：检、优、响、服、返）<\/strong><\/p><ol><li><strong>中断检测<\/strong> —— 每条指令执行完由 CPU <strong>硬件自动检测<\/strong>有无中断请求。<\/li><li><strong>中断判优<\/strong> —— 多个源同时请求时按<strong>优先级<\/strong>排队（软件查询、硬件编码电路、菊花链）。<\/li><li><strong>中断响应<\/strong> —— <strong>保护断点与现场<\/strong>，<strong>取中断向量<\/strong>（服务程序入口地址）。<\/li><li><strong>中断服务<\/strong> —— 执行中断服务子程序。<\/li><li><strong>中断返回<\/strong> —— 恢复现场与断点，返回原程序。<\/li><\/ol><p><strong>两个名词<\/strong>：<strong>断点<\/strong> = 主程序被中断处的<strong>下一条指令地址<\/strong>；<strong>现场<\/strong> = CPU 的<strong>寄存器等运行状态<\/strong>；两者都靠<strong>堆栈<\/strong>保存。<\/p>", "text": "什么是中断？与程序查询方式相比有什么优点？简述中断处理的过程。   定义 ：cpu 正在执行程序时，由于 内部或外部事件（中断源） 的请求， 暂停现行程序 ，转去执行相应的 中断服务子程序 ，处理完后 返回原程序被中断处 继续执行。  优点（对比程序查询方式：查询是 cpu 忙等待，实时性差、效率低）     实时响应  —— cpu 与外设之间、外设与外设之间可 并行工作 。   效率高  —— 无需 cpu 反复查询， 提高 cpu 利用率 。   能及时处理故障和紧急事件 ，适合  cpu 任务繁忙而数据传送不频繁 的场合。    中断处理过程（五步，口诀：检、优、响、服、返）     中断检测  —— 每条指令执行完由 cpu  硬件自动检测 有无中断请求。   中断判优  —— 多个源同时请求时按 优先级 排队（软件查询、硬件编码电路、菊花链）。   中断响应  ——  保护断点与现场 ， 取中断向量 （服务程序入口地址）。   中断服务  —— 执行中断服务子程序。   中断返回  —— 恢复现场与断点，返回原程序。    两个名词 ： 断点  = 主程序被中断处的 下一条指令地址 ； 现场  = cpu 的 寄存器等运行状态 ；两者都靠 堆栈 保存。 "}, {"id": 11, "q": "什么是中断向量、中断向量表？什么是中断嵌套？产生嵌套的条件？", "stars": 3, "src": "卷一、卷四", "chap": "第6章 I/O", "html": "<ul><li><strong>中断向量<\/strong> —— 中断服务子程序（中断处理程序）的<strong>入口地址<\/strong>。<\/li><li><strong>中断向量表<\/strong> —— 存放各个中断向量的<strong>存储表<\/strong>；ARM 中<strong>异常向量表位于存储器最低地址开始处<\/strong>（0x00000000 起），<strong>每个向量占 4 字节<\/strong>。<\/li><li><strong>中断嵌套<\/strong> —— 中断服务子程序执行时，又被<strong>优先级更高<\/strong>的中断打断，转去执行新的服务程序，执行完再返回<strong>原中断服务程序<\/strong>继续执行。<\/li><li><strong>嵌套两个条件（缺一不可）<\/strong><ol><li>当前中断服务程序执行中<strong>允许中断<\/strong>（已开中断、未被屏蔽）；<\/li><li>新中断的<strong>优先级高于<\/strong>正在处理的中断。<\/li><\/ol><li><strong>加分<\/strong>：所有服务程序都必须<strong>保护与恢复现场<\/strong>；嵌套时必须先把 <strong>LR_x 入栈<\/strong>，否则返回地址会被覆盖。<\/li><\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>入口地址是向量，向量排成表；高打断低是嵌套；开中断 + 优先级高。<\/strong><\/p>", "text": "什么是中断向量、中断向量表？什么是中断嵌套？产生嵌套的条件？    中断向量  —— 中断服务子程序（中断处理程序）的 入口地址 。   中断向量表  —— 存放各个中断向量的 存储表 ；arm 中 异常向量表位于存储器最低地址开始处 （0x00000000 起）， 每个向量占 4 字节 。   中断嵌套  —— 中断服务子程序执行时，又被 优先级更高 的中断打断，转去执行新的服务程序，执行完再返回 原中断服务程序 继续执行。   嵌套两个条件（缺一不可）   当前中断服务程序执行中 允许中断 （已开中断、未被屏蔽）；  新中断的 优先级高于 正在处理的中断。    加分 ：所有服务程序都必须 保护与恢复现场 ；嵌套时必须先把  lr_x 入栈 ，否则返回地址会被覆盖。     口诀 ： 入口地址是向量，向量排成表；高打断低是嵌套；开中断 + 优先级高。  "}, {"id": 12, "q": "什么是存储器映像编址？什么是独立编址？各有什么优缺点？80x86 与 ARM 各用哪种？", "stars": 2, "src": "卷二", "chap": "第6章 I/O", "html": "<ul><li><strong>存储器映像编址（统一编址，memory-mapped I/O）—— ARM 采用<\/strong><ul><li>把端口看作存储单元，端口与存储单元<strong>同处一个地址空间<\/strong>，仅以<strong>地址范围<\/strong>区分；访问端口和访问存储单元<strong>完全一样<\/strong>，用普通的 <strong>LDR/STR<\/strong>。<\/li><li>优点：<strong>不需要专门的 I/O 指令<\/strong>，指令种类多、操作灵活、系统简单。<\/li><li>缺点：<strong>共用同一地址空间<\/strong>，存储单元与 I/O 端口的<strong>实际寻址空间都小于<\/strong>最大寻址空间。<\/li><\/ul><li><strong>独立编址（isolated I/O，I/O-mapped）—— 80x86 采用<\/strong><ul><li>存储单元与端口<strong>各自独立编址<\/strong>，用专门的 <strong>I/O 指令（IN/OUT）<\/strong>，用 <strong>IO/M<\/strong> 等信号区分地址线上是存储地址还是端口地址。<\/li><li>优点：存储单元与端口的<strong>数量都能达到最大值<\/strong>，两种地址空间互不影响。<\/li><li>缺点：需要<strong>专门的 I/O 指令和区分信号<\/strong>，端口操作指令较单一。<\/li><\/ul><\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>ARM 统一用 LDR/STR，x86 独立用 IN/OUT。<\/strong><\/p>", "text": "什么是存储器映像编址？什么是独立编址？各有什么优缺点？80x86 与 arm 各用哪种？    存储器映像编址（统一编址，memory-mapped i/o）—— arm 采用   把端口看作存储单元，端口与存储单元 同处一个地址空间 ，仅以 地址范围 区分；访问端口和访问存储单元 完全一样 ，用普通的  ldr/str 。  优点： 不需要专门的 i/o 指令 ，指令种类多、操作灵活、系统简单。  缺点： 共用同一地址空间 ，存储单元与 i/o 端口的 实际寻址空间都小于 最大寻址空间。    独立编址（isolated i/o，i/o-mapped）—— 80x86 采用   存储单元与端口 各自独立编址 ，用专门的  i/o 指令（in/out） ，用  io/m  等信号区分地址线上是存储地址还是端口地址。  优点：存储单元与端口的 数量都能达到最大值 ，两种地址空间互不影响。  缺点：需要 专门的 i/o 指令和区分信号 ，端口操作指令较单一。      口诀 ： arm 统一用 ldr/str，x86 独立用 in/out。  "}, {"id": 13, "q": "简述 DMA 传送的原理；一次 DMA 传送的信号流程？", "stars": 3, "src": "卷二、卷四", "chap": "第6章 I/O", "html": "<ul><li><strong>DMA<\/strong> = <strong>Direct Memory Access，直接存储器访问<\/strong>：在<strong>外设与存储器之间直接<\/strong>进行数据传送、<strong>不需要 CPU 逐字参与<\/strong>，由 <strong>DMA 控制器（DMAC）硬件<\/strong>完成。<\/li><li><strong>传送前软件给定（背 3 样）<\/strong>：<strong>传送起始地址<\/strong>（源/目的）、<strong>传送方向<\/strong>、<strong>数据块长度<\/strong>。之后 DMAC <strong>自动产生地址、控制读写并计数<\/strong>，一批传完以<strong>中断<\/strong>通知 CPU。<\/li><li><strong>信号流程（箭头顺序必写）<\/strong><\/li><\/ul><p class=\"lbl\"><strong>外设 →（DMA 请求）→ DMAC →（总线请求 HOLD）→ CPU →（总线响应 HLDA）→ DMAC →（DMA 响应 / 占用总线、控制读写）→ I/O<\/strong><\/p><ul><li><strong>加分红点<\/strong>：DMAC 内含<strong>地址寄存器、计数寄存器、数据缓冲器、时序控制与总线仲裁逻辑<\/strong>；传送期间 <strong>CPU 让出总线<\/strong>，与 I/O 在一定程度上<strong>并行工作<\/strong>；适合<strong>主存与外设之间大量、高速<\/strong>的数据传送。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>请求（DMA）→ 申请总线（HOLD）→ CPU 让总线（HLDA）→ 接管传送 → 传完中断通知。<\/strong><\/p>", "text": "简述 dma 传送的原理；一次 dma 传送的信号流程？    dma  =  direct memory access，直接存储器访问 ：在 外设与存储器之间直接 进行数据传送、 不需要 cpu 逐字参与 ，由  dma 控制器（dmac）硬件 完成。   传送前软件给定（背 3 样） ： 传送起始地址 （源/目的）、 传送方向 、 数据块长度 。之后 dmac  自动产生地址、控制读写并计数 ，一批传完以 中断 通知 cpu。   信号流程（箭头顺序必写）     外设 →（dma 请求）→ dmac →（总线请求 hold）→ cpu →（总线响应 hlda）→ dmac →（dma 响应 / 占用总线、控制读写）→ i/o     加分红点 ：dmac 内含 地址寄存器、计数寄存器、数据缓冲器、时序控制与总线仲裁逻辑 ；传送期间  cpu 让出总线 ，与 i/o 在一定程度上 并行工作 ；适合 主存与外设之间大量、高速 的数据传送。    口诀 ： 请求（dma）→ 申请总线（hold）→ cpu 让总线（hlda）→ 接管传送 → 传完中断通知。  "}, {"id": 14, "q": "ARM 有哪 7 种异常？各进入什么模式？写出向量地址并排优先级", "stars": 3, "src": "卷一、卷四 + 录音\"这个表要掌握\"", "chap": "第7章 ARM", "html": "<p><strong>7 种异常<\/strong>：<strong>复位、未定义指令、软件中断 SWI、预取指令中止、数据中止、IRQ（中断）、FIQ（快中断）<\/strong>。<br><strong>完整向量表（低地址起，每个向量 4 字节）<\/strong><\/p><div class=\"tbl\"><table><thead><tr><th>地址<\/th><th>0x00<\/th><th>0x04<\/th><th>0x08<\/th><th>0x0C<\/th><th>0x10<\/th><th>0x14<\/th><th>0x18<\/th><th>0x1C<\/th><\/tr><\/thead><tbody><tr><td>异常<\/td><td><strong>复位<\/strong><\/td><td>未定义指令<\/td><td>SWI<\/td><td>预取中止<\/td><td>数据中止<\/td><td>（保留）<\/td><td><strong>IRQ<\/strong><\/td><td><strong>FIQ<\/strong><\/td><\/tr><\/tbody><\/table><\/div><p class=\"lbl\"><strong>异常类型 → 进入模式 → 优先级（从高到低）<\/strong><\/p><div class=\"tbl\"><table><thead><tr><th>优先级<\/th><th>异常<\/th><th>进入模式<\/th><th>向量<\/th><\/tr><\/thead><tbody><tr><td>1（最高）<\/td><td><strong>复位 Reset<\/strong><\/td><td>管理模式 Supervisor（svc）<\/td><td>0x00000000<\/td><\/tr><tr><td>2<\/td><td><strong>数据中止 Data Abort<\/strong><\/td><td>中止模式 Abort（abt）<\/td><td>0x00000010<\/td><\/tr><tr><td>3<\/td><td><strong>FIQ（快中断）<\/strong><\/td><td>快中断模式 fiq<\/td><td>0x0000001C<\/td><\/tr><tr><td>4<\/td><td><strong>IRQ（外部中断）<\/strong><\/td><td>外部中断模式 irq<\/td><td>0x00000018<\/td><\/tr><tr><td>5<\/td><td>预取中止 Prefetch Abort<\/td><td>中止模式 abt<\/td><td>0x0000000C<\/td><\/tr><tr><td>6<\/td><td>未定义指令<\/td><td>未定义模式 und<\/td><td>0x00000004<\/td><\/tr><tr><td>7（最低）<\/td><td><strong>SWI（软件中断）<\/strong><\/td><td>管理模式 svc<\/td><td>0x00000008<\/td><\/tr><\/tbody><\/table><\/div><ul><li><strong>同模式的两对<\/strong>：复位与 SWI 都进 <strong>svc<\/strong>；预取中止与数据中止都进 <strong>abt<\/strong>。<\/li><li><strong>复位后的处理器状态（卷一点名）<\/strong>：<strong>M[4:0] = 10011（管理模式）<\/strong>；<strong>I = 1、F = 1（禁止 IRQ 和 FIQ）<\/strong>；<strong>T = 0（ARM 状态）<\/strong>；<strong>PC = 0x00000000<\/strong>。<\/li><\/ul><p class=\"lbl\"><strong>口诀（区分两个顺序，别混）<\/strong><\/p><ul><li><strong>向量表顺序<\/strong>：<strong>复、未、软、预、数、保、IRQ、FIQ<\/strong>（0,4,8,C,10,14,18,1C）。<\/li><li><strong>优先级顺序<\/strong>：<strong>复、数、快、间、预、未、软<\/strong>（复位 &gt; 数据中止 &gt; FIQ &gt; IRQ &gt; 预取中止 &gt; 未定义 &gt; SWI）。<\/li><\/ul>", "text": "arm 有哪 7 种异常？各进入什么模式？写出向量地址并排优先级   7 种异常 ： 复位、未定义指令、软件中断 swi、预取指令中止、数据中止、irq（中断）、fiq（快中断） 。  完整向量表（低地址起，每个向量 4 字节）       地址  0x00  0x04  0x08  0x0c  0x10  0x14  0x18  0x1c      异常   复位   未定义指令  swi  预取中止  数据中止  （保留）   irq    fiq        异常类型 → 进入模式 → 优先级（从高到低）       优先级  异常  进入模式  向量      1（最高）   复位 reset   管理模式 supervisor（svc）  0x00000000    2   数据中止 data abort   中止模式 abort（abt）  0x00000010    3   fiq（快中断）   快中断模式 fiq  0x0000001c    4   irq（外部中断）   外部中断模式 irq  0x00000018    5  预取中止 prefetch abort  中止模式 abt  0x0000000c    6  未定义指令  未定义模式 und  0x00000004    7（最低）   swi（软件中断）   管理模式 svc  0x00000008        同模式的两对 ：复位与 swi 都进  svc ；预取中止与数据中止都进  abt 。   复位后的处理器状态（卷一点名） ： m[4:0] = 10011（管理模式） ； i = 1、f = 1（禁止 irq 和 fiq） ； t = 0（arm 状态） ； pc = 0x00000000 。    口诀（区分两个顺序，别混）     向量表顺序 ： 复、未、软、预、数、保、irq、fiq （0,4,8,c,10,14,18,1c）。   优先级顺序 ： 复、数、快、间、预、未、软 （复位 &gt; 数据中止 &gt; fiq &gt; irq &gt; 预取中止 &gt; 未定义 &gt; swi）。  "}]}, {"title": "第二部分　中频／备选", "items": [{"id": 15, "q": "什么是小端方式？什么是大端方式？0x12345678 怎么放？", "stars": 2, "src": "卷三", "chap": "第7章 ARM", "html": "<ul><li><strong>小端（Little-endian）<\/strong>：<strong>低字节存放在低地址<\/strong>。<\/li><li><strong>大端（Big-endian）<\/strong>：<strong>高字节存放在低地址<\/strong>。<\/li><\/ul><div class=\"tbl\"><table><thead><tr><th>地址<\/th><th>大端<\/th><th>小端<\/th><\/tr><\/thead><tbody><tr><td>0x00000000<\/td><td>0x<strong>12<\/strong><\/td><td>0x<strong>78<\/strong><\/td><\/tr><tr><td>0x00000001<\/td><td>0x34<\/td><td>0x56<\/td><\/tr><tr><td>0x00000002<\/td><td>0x56<\/td><td>0x34<\/td><\/tr><tr><td>0x00000003<\/td><td>0x78<\/td><td>0x12<\/td><\/tr><\/tbody><\/table><\/div><ul><li><strong>补充<\/strong>：ARM 通常<strong>默认为小端<\/strong>；指令集中没有选择大小端的指令，同时支持两种端序的芯片靠<strong>硬件引脚配置<\/strong>。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>小端 = 低位放低地址（\"小对小\"）；大端 = 高位放低地址。<\/strong><\/p>", "text": "什么是小端方式？什么是大端方式？0x12345678 怎么放？    小端（little-endian） ： 低字节存放在低地址 。   大端（big-endian） ： 高字节存放在低地址 。       地址  大端  小端      0x00000000  0x 12   0x 78     0x00000001  0x34  0x56    0x00000002  0x56  0x34    0x00000003  0x78  0x12        补充 ：arm 通常 默认为小端 ；指令集中没有选择大小端的指令，同时支持两种端序的芯片靠 硬件引脚配置 。    口诀 ： 小端 = 低位放低地址（\"小对小\"）；大端 = 高位放低地址。  "}, {"id": 16, "q": "ARM 有哪几种寻址方式？", "stars": 2, "src": "卷四", "chap": "第8章 指令", "html": "<ol><li><strong>立即寻址<\/strong> —— 操作数直接写在指令中，如 <code>MOV R0, #0xFF00<\/code>。<\/li><li><strong>寄存器（直接）寻址<\/strong> —— 操作数在寄存器中，如 <code>MOV R1, R2<\/code>。<\/li><li><strong>寄存器移位寻址<\/strong> —— 源操作数由寄存器值经<strong>桶形移位器<\/strong>移位得到，如 <code>MOV R0, R2, LSL #3<\/code>（<strong>R2 本身不变<\/strong>）。<\/li><li><strong>寄存器间接寻址 / 基址变址寻址<\/strong> —— 操作数在存储器中，地址形如 <code>[Rn]<\/code>、<code>[Rn,#偏移]<\/code>，如 <code>LDR R1, [R2]<\/code>、<code>LDR R1, [R2,#4]<\/code>、后索引 <code>LDR R0, [R1], #4<\/code>。<\/li><li><strong>多寄存器寻址<\/strong> —— 一条指令传送多个寄存器，如 <code>LDMIA R0!, {R1-R4}<\/code>。<\/li><li><strong>相对寻址<\/strong> —— 以 <strong>PC<\/strong> 为基址加偏移，如 <code>B label<\/code>、<code>LDR R0, =常数<\/code>。<\/li><li>（补充）<strong>堆栈寻址<\/strong> —— 基于 SP 的满/空、递增/递减堆栈操作，如 <code>STMFD SP!, {…}<\/code>。<\/li><\/ol><p class=\"mn\"><strong>口诀<\/strong>：<strong>即、寄、移、间、多、相<\/strong>（六种）。<\/p>", "text": "arm 有哪几种寻址方式？    立即寻址  —— 操作数直接写在指令中，如  mov r0, #0xff00 。   寄存器（直接）寻址  —— 操作数在寄存器中，如  mov r1, r2 。   寄存器移位寻址  —— 源操作数由寄存器值经 桶形移位器 移位得到，如  mov r0, r2, lsl #3 （ r2 本身不变 ）。   寄存器间接寻址 / 基址变址寻址  —— 操作数在存储器中，地址形如  [rn] 、 [rn,#偏移] ，如  ldr r1, [r2] 、 ldr r1, [r2,#4] 、后索引  ldr r0, [r1], #4 。   多寄存器寻址  —— 一条指令传送多个寄存器，如  ldmia r0!, {r1-r4} 。   相对寻址  —— 以  pc  为基址加偏移，如  b label 、 ldr r0, =常数 。  （补充） 堆栈寻址  —— 基于 sp 的满/空、递增/递减堆栈操作，如  stmfd sp!, {…} 。    口诀 ： 即、寄、移、间、多、相 （六种）。 "}, {"id": 17, "q": "什么是合法立即数？#0xFF00、#0x101、#0x104 是否合法？", "stars": 3, "src": "卷三、卷四 + 录音重点", "chap": "第8章 指令", "html": "<p class=\"lbl\"><strong>判据（一句话）<\/strong><\/p><p>ARM 指令第二操作数的立即数<strong>只能由 8 位常数循环右移偶数位得到<\/strong>：<br><strong>imm32 = imm8 ROR (2n)，n = 0～15<\/strong>。<br>等价说法：32 位二进制能<strong>落在连续 8 位的窗口内<\/strong>，且<strong>循环移位的位数为偶数<\/strong>才合法。<br><strong>三个例子（背下来）<\/strong><\/p><ul><li><strong>#0xFF00 → 合法<\/strong>：0xFF00 = 0x000000FF <strong>循环右移 24 位<\/strong>（24 = 2×12，偶数），也可看成 0xFF 左移 8 位。<\/li><li><strong>#0x101 → 非法<\/strong>：0x101 = <code>1 0000 0001B<\/code>，需要 <strong>9 个二进制位<\/strong>，放不进连续 8 位窗口。<\/li><li><strong>#0x104 → 合法<\/strong>：0x104 = 0x41 <strong>循环右移 30 位<\/strong>（30 = 2×15，偶数）。<\/li><\/ul><p class=\"lbl\"><strong>非法立即数的两种替代方法<\/strong><\/p><ol><li><strong>MVN Rd, #imm<\/strong>（取反装载）：先装该数的反码；<\/li><li><strong>LDR Rd, =常数<\/strong>（伪指令，由汇编器把常数放入<strong>文字池<\/strong>再加载，可装入任意 32 位常数）；<\/li><\/ol><p>（也可用几条 MOV/ORR 组合实现。）<br><strong>口诀<\/strong>：<strong>8 位数、偶移位、绕圈看。<\/strong><\/p>", "text": "什么是合法立即数？#0xff00、#0x101、#0x104 是否合法？   判据（一句话）   arm 指令第二操作数的立即数 只能由 8 位常数循环右移偶数位得到 ：  imm32 = imm8 ror (2n)，n = 0～15 。 等价说法：32 位二进制能 落在连续 8 位的窗口内 ，且 循环移位的位数为偶数 才合法。  三个例子（背下来）     #0xff00 → 合法 ：0xff00 = 0x000000ff  循环右移 24 位 （24 = 2×12，偶数），也可看成 0xff 左移 8 位。   #0x101 → 非法 ：0x101 =  1 0000 0001b ，需要  9 个二进制位 ，放不进连续 8 位窗口。   #0x104 → 合法 ：0x104 = 0x41  循环右移 30 位 （30 = 2×15，偶数）。    非法立即数的两种替代方法     mvn rd, #imm （取反装载）：先装该数的反码；   ldr rd, =常数 （伪指令，由汇编器把常数放入 文字池 再加载，可装入任意 32 位常数）；   （也可用几条 mov/orr 组合实现。）  口诀 ： 8 位数、偶移位、绕圈看。  "}, {"id": 18, "q": "MOV 与 LDR 有什么区别？为什么 ARM 叫 Load/Store 结构？", "stars": 2, "src": "卷三 + 录音\"非常重要\"", "chap": "第8章 指令", "html": "<ul><li><strong>MOV<\/strong>：在<strong>寄存器之间<\/strong>传送数据，或把（合法）立即数送入寄存器，<strong>不访问存储器<\/strong>（<code>MOV R1, R2<\/code>、<code>MOV R0, #0xFF00<\/code>）。<\/li><li><strong>LDR<\/strong>：从<strong>存储器加载<\/strong>数据到寄存器（<code>LDR R0, [R2]<\/code>）；另一个重要用途是 <strong><code>LDR Rd, =常数<\/code><\/strong>，可以把<strong>任意 32 位常数<\/strong>装入寄存器（汇编器借助<strong>文字池<\/strong>实现）。<\/li><li><strong>区别<\/strong>：<strong>MOV 不能从存储器取数，LDR 才能访问存储器<\/strong>；x86（CISC）的 MOV 可以直接存储器→寄存器，这是 ARM 与 x86 最大的不同之一。<\/li><li><strong>为何叫 Load/Store 结构<\/strong>：ARM 是 RISC 结构，<strong>只有加载 LDR 和存储 STR 指令可以访问存储器<\/strong>，所有数据处理都在<strong>寄存器之间<\/strong>进行；访存必须先 LDR 取到寄存器、处理后再 STR 存回。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>处理在寄存器，访存只靠 LDR/STR；任意常数用 LDR =。<\/strong><\/p>", "text": "mov 与 ldr 有什么区别？为什么 arm 叫 load/store 结构？    mov ：在 寄存器之间 传送数据，或把（合法）立即数送入寄存器， 不访问存储器 （ mov r1, r2 、 mov r0, #0xff00 ）。   ldr ：从 存储器加载 数据到寄存器（ ldr r0, [r2] ）；另一个重要用途是   ldr rd, =常数  ，可以把 任意 32 位常数 装入寄存器（汇编器借助 文字池 实现）。   区别 ： mov 不能从存储器取数，ldr 才能访问存储器 ；x86（cisc）的 mov 可以直接存储器→寄存器，这是 arm 与 x86 最大的不同之一。   为何叫 load/store 结构 ：arm 是 risc 结构， 只有加载 ldr 和存储 str 指令可以访问存储器 ，所有数据处理都在 寄存器之间 进行；访存必须先 ldr 取到寄存器、处理后再 str 存回。    口诀 ： 处理在寄存器，访存只靠 ldr/str；任意常数用 ldr =。  "}, {"id": 19, "q": "ARM 处理器有哪几种工作模式？哪些是异常模式？哪些没有 SPSR？系统模式特点？", "stars": 2, "src": "卷三", "chap": "第7章 ARM", "html": "<ul><li><strong>7 种工作模式（由 CPSR 低 5 位 M[4:0] 标识）<\/strong><\/li><\/ul><div class=\"tbl\"><table><thead><tr><th>模式<\/th><th>标识 M[4:0]<\/th><th>说明<\/th><\/tr><\/thead><tbody><tr><td>用户模式 usr<\/td><td><strong>10000<\/strong><\/td><td>唯一的非特权模式<\/td><\/tr><tr><td>快中断 fiq<\/td><td>10001<\/td><td>异常模式<\/td><\/tr><tr><td>外部中断 irq<\/td><td>10010<\/td><td>异常模式<\/td><\/tr><tr><td>管理模式 svc<\/td><td>10011<\/td><td>异常模式（复位/SWI 进入）<\/td><\/tr><tr><td>中止模式 abt<\/td><td>10111<\/td><td>异常模式<\/td><\/tr><tr><td>未定义模式 und<\/td><td>11011<\/td><td>异常模式<\/td><\/tr><tr><td>系统模式 sys<\/td><td>11111<\/td><td>特权模式，与 usr 共用寄存器组<\/td><\/tr><\/tbody><\/table><\/div><ul><li><strong>5 种异常模式<\/strong>：<strong>fiq、irq、svc、abt、und<\/strong>（各有分组寄存器 R13_x、R14_x 及 <strong>SPSR_x<\/strong>）。<\/li><li><strong>没有 SPSR 的模式<\/strong>：<strong>用户模式 usr 和系统模式 sys<\/strong>。<\/li><li><strong>系统模式特点<\/strong>：属于<strong>特权模式<\/strong>，与用户模式<strong>使用完全相同的寄存器组<\/strong>，但<strong>不受用户模式的限制<\/strong>，便于操作系统访问用户模式寄存器与受控资源；<strong>不能由任何异常进入，也不能由异常返回进入<\/strong>。<\/li><li><strong>除用户模式外其余 6 种都是特权模式<\/strong>；用户模式不能直接切换到其他模式。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>7 种模式、5 种异常、2 种无 SPSR（usr/sys）、6 种特权。<\/strong><\/p>", "text": "arm 处理器有哪几种工作模式？哪些是异常模式？哪些没有 spsr？系统模式特点？    7 种工作模式（由 cpsr 低 5 位 m[4:0] 标识）        模式  标识 m[4:0]  说明      用户模式 usr   10000   唯一的非特权模式    快中断 fiq  10001  异常模式    外部中断 irq  10010  异常模式    管理模式 svc  10011  异常模式（复位/swi 进入）    中止模式 abt  10111  异常模式    未定义模式 und  11011  异常模式    系统模式 sys  11111  特权模式，与 usr 共用寄存器组        5 种异常模式 ： fiq、irq、svc、abt、und （各有分组寄存器 r13_x、r14_x 及  spsr_x ）。   没有 spsr 的模式 ： 用户模式 usr 和系统模式 sys 。   系统模式特点 ：属于 特权模式 ，与用户模式 使用完全相同的寄存器组 ，但 不受用户模式的限制 ，便于操作系统访问用户模式寄存器与受控资源； 不能由任何异常进入，也不能由异常返回进入 。   除用户模式外其余 6 种都是特权模式 ；用户模式不能直接切换到其他模式。    口诀 ： 7 种模式、5 种异常、2 种无 spsr（usr/sys）、6 种特权。  "}, {"id": 20, "q": "异常发生时 ARM 硬件自动完成哪 4 步？返回时软件要做什么？", "stars": 2, "src": "卷三", "chap": "第7章 ARM", "html": "<p class=\"lbl\"><strong>硬件自动 4 步（存、存、改、跳）<\/strong><\/p><ol><li>把<strong>返回地址<\/strong>存入对应异常模式的 <strong>LR（R14_x）<\/strong>（ARM 状态下通常为当前指令地址 +4 或 +8）。<\/li><li>把当前 <strong>CPSR 复制到该模式的 SPSR_x<\/strong>。<\/li><li><strong>CPSR 的模式位 M[4:0]<\/strong> 强制改成与该异常对应的模式（必要时置位 I/F、清 T 位）。<\/li><li><strong>PC 强制置为对应的异常向量地址<\/strong>，从该处取指执行（异常总在 <strong>ARM 状态<\/strong>处理）。<\/li><\/ol><p class=\"lbl\"><strong>软件要做的工作<\/strong><\/p><ol><li><strong>保护现场<\/strong>（把用到的寄存器压栈；若允许嵌套，<strong>必须先把 LR_x 入栈<\/strong>，否则返回地址被覆盖）；<\/li><li>执行<strong>中断服务程序<\/strong>；<\/li><li><strong>返回<\/strong>：把 LR_x 减去适当偏移后送入 PC，同时把 <strong>SPSR_x 复制回 CPSR<\/strong>（用带 S 的 MOVS/SUBS 完成），并恢复中断允许标志。<ul><li><strong>IRQ 返回指令<\/strong>：<code>SUBS PC, R14_irq, #4<\/code><\/li><li>若现场已压栈保存：<code>LDMFD SP!, {…, PC}^<\/code>（<strong>^<\/strong> 表示同时恢复 CPSR）<\/li><\/ul><\/li><\/ol><p class=\"mn\"><strong>口诀<\/strong>：<strong>存 LR → 存 CPSR → 改模式 → 跳向量<\/strong>；返回时 <strong>还原 CPSR + PC 回来<\/strong>。<\/p>", "text": "异常发生时 arm 硬件自动完成哪 4 步？返回时软件要做什么？   硬件自动 4 步（存、存、改、跳）    把 返回地址 存入对应异常模式的  lr（r14_x） （arm 状态下通常为当前指令地址 +4 或 +8）。  把当前  cpsr 复制到该模式的 spsr_x 。   cpsr 的模式位 m[4:0]  强制改成与该异常对应的模式（必要时置位 i/f、清 t 位）。   pc 强制置为对应的异常向量地址 ，从该处取指执行（异常总在  arm 状态 处理）。    软件要做的工作     保护现场 （把用到的寄存器压栈；若允许嵌套， 必须先把 lr_x 入栈 ，否则返回地址被覆盖）；  执行 中断服务程序 ；   返回 ：把 lr_x 减去适当偏移后送入 pc，同时把  spsr_x 复制回 cpsr （用带 s 的 movs/subs 完成），并恢复中断允许标志。   irq 返回指令 ： subs pc, r14_irq, #4   若现场已压栈保存： ldmfd sp!, {…, pc}^ （ ^  表示同时恢复 cpsr）      口诀 ： 存 lr → 存 cpsr → 改模式 → 跳向量 ；返回时  还原 cpsr + pc 回来 。 "}, {"id": 21, "q": "当前程序状态寄存器 CPSR 中 N、Z、C、V 四个标志位的定义？", "stars": 2, "src": "卷二 + 录音\"很重要\"", "chap": "第7章 ARM", "html": "<div class=\"tbl\"><table><thead><tr><th>标志<\/th><th>位号<\/th><th>含义<\/th><th>置 1 条件<\/th><\/tr><\/thead><tbody><tr><td><strong>N<\/strong> Negative<\/td><td><strong>第 31 位<\/strong><\/td><td>负<\/td><td>运算结果的<strong>最高位为 1<\/strong>（补码运算结果为负）<\/td><\/tr><tr><td><strong>Z<\/strong> Zero<\/td><td><strong>第 30 位<\/strong><\/td><td>零<\/td><td>运算<strong>结果为 0<\/strong><\/td><\/tr><tr><td><strong>C<\/strong> Carry<\/td><td><strong>第 29 位<\/strong><\/td><td>进位/借位<\/td><td><strong>加法产生进位<\/strong>、<strong>减法不产生借位（够减）<\/strong>；移位时 C 保存<strong>最后移出的一位<\/strong><\/td><\/tr><tr><td><strong>V<\/strong> oVerflow<\/td><td><strong>第 28 位<\/strong><\/td><td>溢出<\/td><td>带符号数（补码）运算结果<strong>超出可表示的补码范围<\/strong><\/td><\/tr><\/tbody><\/table><\/div><ul><li>四个标志的组合决定<strong>条件执行与条件跳转<\/strong>（EQ/NE/GT/LT/HI/LS 等）。<\/li><li><strong>只有带 S 后缀的指令<\/strong>才更新这些标志（CMP、TST、SUBS 等）。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>31 负、30 零、29 进、28 溢（NZCV）<\/strong>。<\/p>", "text": "当前程序状态寄存器 cpsr 中 n、z、c、v 四个标志位的定义？      标志  位号  含义  置 1 条件       n  negative   第 31 位   负  运算结果的 最高位为 1 （补码运算结果为负）     z  zero   第 30 位   零  运算 结果为 0      c  carry   第 29 位   进位/借位   加法产生进位 、 减法不产生借位（够减） ；移位时 c 保存 最后移出的一位      v  overflow   第 28 位   溢出  带符号数（补码）运算结果 超出可表示的补码范围        四个标志的组合决定 条件执行与条件跳转 （eq/ne/gt/lt/hi/ls 等）。   只有带 s 后缀的指令 才更新这些标志（cmp、tst、subs 等）。    口诀 ： 31 负、30 零、29 进、28 溢（nzcv） 。 "}, {"id": 22, "q": "AMBA 的 AHB、ASB、APB 各有什么特点、适用于什么场合？APB 桥的作用？", "stars": 2, "src": "卷三", "chap": "第4章 总线", "html": "<ul><li><strong>AHB<\/strong>（Advanced High-performance Bus，先进高性能总线）：用于<strong>高性能、高吞吐量<\/strong>模块间连接（CPU、片上存储器、DMA 控制器、DSP）；支持<strong>地址与数据分离的流水线<\/strong>、<strong>突发传输<\/strong>、多主仲裁；地址阶段固定 1 个 HCLK 周期，数据阶段可变（HREADY 为低时插等待周期）。<\/li><li><strong>ASB<\/strong>（Advanced System Bus，先进系统总线）：功能与 AHB 类似，主要区别是<strong>读写共用一条双向数据总线<\/strong>，性能比 AHB 稍低，已较少使用。<\/li><li><strong>APB<\/strong>（Advanced Peripheral Bus，先进外设总线）：<strong>低复杂度、低功耗的二级外设总线<\/strong>，<strong>不支持流水线<\/strong>，采用 <strong>SETUP + ENABLE 两个周期<\/strong>的简单非流水线传输；用于 UART、定时器、GPIO、键盘等<strong>低速外设<\/strong>。<\/li><li><strong>APB 桥的 4 个作用（锁、译、转、隔）<\/strong><ol><li><strong>锁<\/strong> —— 锁存来自 AHB/ASB 的地址、数据和控制信号，在 APB 传输期间保持稳定；<\/li><li><strong>译<\/strong> —— 提供<strong>二级地址译码<\/strong>，产生唯一的外设选择信号 <strong>PSELx<\/strong>；<\/li><li><strong>转<\/strong> —— 完成 AHB 流水线传输到 APB 两周期非流水线传输的<strong>协议转换<\/strong>；<\/li><li><strong>隔<\/strong> —— <strong>隔离高速系统总线与低速外设总线<\/strong>，减小系统总线负载、降低功耗、简化外设接口设计。<\/li><\/ol><li><strong>补充<\/strong>：APB 桥是 <strong>APB 上唯一的主模块<\/strong>，同时是 <strong>AHB/ASB 上的一个从模块<\/strong>。<\/li><\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>AHB 高（流水线、突发）、ASB 稍低（单数据线）、APB 低速简单（SETUP+ENABLE）<\/strong>；桥\"<strong>锁、译、转、隔<\/strong>\"。<\/p>", "text": "amba 的 ahb、asb、apb 各有什么特点、适用于什么场合？apb 桥的作用？    ahb （advanced high-performance bus，先进高性能总线）：用于 高性能、高吞吐量 模块间连接（cpu、片上存储器、dma 控制器、dsp）；支持 地址与数据分离的流水线 、 突发传输 、多主仲裁；地址阶段固定 1 个 hclk 周期，数据阶段可变（hready 为低时插等待周期）。   asb （advanced system bus，先进系统总线）：功能与 ahb 类似，主要区别是 读写共用一条双向数据总线 ，性能比 ahb 稍低，已较少使用。   apb （advanced peripheral bus，先进外设总线）： 低复杂度、低功耗的二级外设总线 ， 不支持流水线 ，采用  setup + enable 两个周期 的简单非流水线传输；用于 uart、定时器、gpio、键盘等 低速外设 。   apb 桥的 4 个作用（锁、译、转、隔）    锁  —— 锁存来自 ahb/asb 的地址、数据和控制信号，在 apb 传输期间保持稳定；   译  —— 提供 二级地址译码 ，产生唯一的外设选择信号  pselx ；   转  —— 完成 ahb 流水线传输到 apb 两周期非流水线传输的 协议转换 ；   隔  ——  隔离高速系统总线与低速外设总线 ，减小系统总线负载、降低功耗、简化外设接口设计。    补充 ：apb 桥是  apb 上唯一的主模块 ，同时是  ahb/asb 上的一个从模块 。     口诀 ： ahb 高（流水线、突发）、asb 稍低（单数据线）、apb 低速简单（setup+enable） ；桥\" 锁、译、转、隔 \"。 "}, {"id": 23, "q": "什么是 cache？cache—主存层次与主存—辅存层次各解决什么问题？", "stars": 2, "src": "卷二、卷三", "chap": "第5章 存储", "html": "<ul><li><strong>存储器层次结构<\/strong>：把<strong>寄存器、cache、主存、辅存<\/strong>按速度、容量、价格组成多级<strong>金字塔<\/strong>结构，使存储系统<strong>速度接近 cache<\/strong>、<strong>容量和每位价格接近辅存<\/strong>，解决<strong>容量、速度、价格<\/strong>三者矛盾。<\/li><li><strong>cache（高速缓冲存储器）<\/strong>：位于 <strong>CPU 与主存之间<\/strong>、容量较小但速度很高的 <strong>SRAM<\/strong>；利用程序访问的<strong>局部性原理<\/strong>，把近期要用的程序段和数据块成批复制到 cache；CPU 先访问 cache，<strong>命中<\/strong>直接取出，<strong>未命中<\/strong>由硬件自动调入。<\/li><li><strong>cache—主存层次<\/strong>：解决 <strong>CPU 与主存速度不匹配<\/strong>（速度与成本的矛盾），使存取速度接近 CPU。<ul><li><strong>全部由硬件实现<\/strong>，对程序员<strong>透明<\/strong>；以<strong>块<\/strong>为单位交换。<\/li><\/ul><li><strong>主存—辅存层次（虚拟存储器）<\/strong>：解决 <strong>主存容量不足<\/strong>（容量与成本的矛盾），为程序员提供大容量<strong>虚拟地址空间<\/strong>。<ul><li>由<strong>硬件（MMU、TLB）+ 操作系统<\/strong>共同管理；以<strong>页/段<\/strong>为单位交换，<strong>缺页由操作系统调页<\/strong>。<\/li><\/ul><li><strong>cache 的地址映像、查找、替换（RAND、FIFO、LRU）和更新全部由硬件实现<\/strong>，不需要软件干预。<\/li><\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>一层解速度（硬件实现）、一层解容量（硬件 + OS）；都靠局部性原理。<\/strong><\/p>", "text": "什么是 cache？cache—主存层次与主存—辅存层次各解决什么问题？    存储器层次结构 ：把 寄存器、cache、主存、辅存 按速度、容量、价格组成多级 金字塔 结构，使存储系统 速度接近 cache 、 容量和每位价格接近辅存 ，解决 容量、速度、价格 三者矛盾。   cache（高速缓冲存储器） ：位于  cpu 与主存之间 、容量较小但速度很高的  sram ；利用程序访问的 局部性原理 ，把近期要用的程序段和数据块成批复制到 cache；cpu 先访问 cache， 命中 直接取出， 未命中 由硬件自动调入。   cache—主存层次 ：解决  cpu 与主存速度不匹配 （速度与成本的矛盾），使存取速度接近 cpu。   全部由硬件实现 ，对程序员 透明 ；以 块 为单位交换。    主存—辅存层次（虚拟存储器） ：解决  主存容量不足 （容量与成本的矛盾），为程序员提供大容量 虚拟地址空间 。  由 硬件（mmu、tlb）+ 操作系统 共同管理；以 页/段 为单位交换， 缺页由操作系统调页 。    cache 的地址映像、查找、替换（rand、fifo、lru）和更新全部由硬件实现 ，不需要软件干预。     口诀 ： 一层解速度（硬件实现）、一层解容量（硬件 + os）；都靠局部性原理。  "}, {"id": 24, "q": "解释 ARM 汇编程序段的功能（读程序题）", "stars": 2, "src": "卷四", "chap": "第9章 编程", "html": "<p class=\"lbl\"><strong>通用三步法<\/strong><\/p><ol><li>看开头两条 <strong>MOV<\/strong> → 弄清<strong>累加和寄存器<\/strong>与<strong>循环变量初值<\/strong>；<\/li><li>看循环体 → 每轮<strong>加什么<\/strong>（R1 每次 <strong>+1<\/strong> 是连加，<strong>+2<\/strong> 是奇数/偶数）；看 <code>CMP<\/code> 的比较数判断<strong>终止点<\/strong>；<\/li><li>算结果：把循环变量的取值<strong>逐个列出来<\/strong>再求和。<\/li><\/ol><p class=\"lbl\"><strong>例题结论（卷四）<\/strong><\/p><pre class=\"code\"><code>MOV R0,#0 ; MOV R1,#1\nloop ADD R0,R0,R1 / ADD R1,R1,#2 / CMP R1,#11 / BNE loop<\/code><\/pre><ul><li>R1 依次取 <strong>1、3、5、7、9<\/strong>，R1 增到 <strong>11<\/strong> 时 BNE 不成立退出 → 功能为<strong>求 1～9 的奇数之和<\/strong>，<strong>R0 = 25<\/strong>（结束时 R1 = 11）。<\/li><li>若把 <code>#11<\/code> 改成 <code>#10<\/code>：R1 永远是奇数，<strong>永不等于 10<\/strong>，Z 标志永不置位，<strong>程序死循环<\/strong>，R0 不断累加直到溢出。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>初值 → 步长 → 终止 → 列项求和<\/strong>；<strong>比较值装不进去 → 死循环。<\/strong><\/p>", "text": "解释 arm 汇编程序段的功能（读程序题）   通用三步法    看开头两条  mov  → 弄清 累加和寄存器 与 循环变量初值 ；  看循环体 → 每轮 加什么 （r1 每次  +1  是连加， +2  是奇数/偶数）；看  cmp  的比较数判断 终止点 ；  算结果：把循环变量的取值 逐个列出来 再求和。    例题结论（卷四）    mov r0,#0 ; mov r1,#1 loop add r0,r0,r1 / add r1,r1,#2 / cmp r1,#11 / bne loop    r1 依次取  1、3、5、7、9 ，r1 增到  11  时 bne 不成立退出 → 功能为 求 1～9 的奇数之和 ， r0 = 25 （结束时 r1 = 11）。  若把  #11  改成  #10 ：r1 永远是奇数， 永不等于 10 ，z 标志永不置位， 程序死循环 ，r0 不断累加直到溢出。    口诀 ： 初值 → 步长 → 终止 → 列项求和 ； 比较值装不进去 → 死循环。  "}, {"id": 25, "q": "ARM 的寄存器组织与特殊寄存器（填空/简答都可能）", "stars": 2, "src": "录音\"肯定要掌握\"", "chap": "第7章 ARM", "html": "<ul><li><strong>共 16 个可见寄存器 R0～R15<\/strong>；R0～R7 为各模式共用的通用寄存器。<\/li><li><strong>R13 = SP<\/strong>（堆栈指针 Stack Pointer）<\/li><li><strong>R14 = LR<\/strong>（链接寄存器 Link Register，保存<strong>返回地址<\/strong>）<\/li><li><strong>R15 = PC<\/strong>（程序计数器 Program Counter）<\/li><li>另有 <strong>CPSR<\/strong>（当前程序状态寄存器）和 5 个异常模式各自的 <strong>SPSR_x<\/strong>（备份程序状态寄存器）。<\/li><\/ul><p class=\"mn\"><strong>口诀<\/strong>：<strong>13 栈、14 连、15 程。<\/strong><\/p>", "text": "arm 的寄存器组织与特殊寄存器（填空/简答都可能）    共 16 个可见寄存器 r0～r15 ；r0～r7 为各模式共用的通用寄存器。   r13 = sp （堆栈指针 stack pointer）   r14 = lr （链接寄存器 link register，保存 返回地址 ）   r15 = pc （程序计数器 program counter）  另有  cpsr （当前程序状态寄存器）和 5 个异常模式各自的  spsr_x （备份程序状态寄存器）。    口诀 ： 13 栈、14 连、15 程。  "}, {"id": 26, "q": "ARM 公司 / Cortex 系列 / 条件码（小点，可能填空或简答一问）", "stars": 1, "src": "", "chap": "第7章 ARM", "html": "<ul><li><strong>ARM 是一个公司<\/strong>，<strong>只设计芯片，不生产芯片<\/strong>（IP 授权）。<\/li><li><strong>Cortex 三个系列<\/strong>：<strong>A<\/strong> = Application（应用）、<strong>R<\/strong> = Real-time（实时）、<strong>M<\/strong> = Microcontroller（微控制器）；<strong>自动化/嵌入式主要用 Cortex-M<\/strong>。<\/li><li><strong>条件码<\/strong>：占用指令高 4 位，<strong>AL = 1110 = Always（永远执行）<\/strong>（其余不用记太复杂）。<\/li><li><strong>ARM 指令格式<\/strong>：<code>cond(4) | 00 | I | opcode(4) | S | Rn(4) | Rd(4) | operand2(12)<\/code>。<\/li><li><strong>ARM 状态每条指令 32 位，Thumb 状态 16 位<\/strong>；CISC 指令不定长。<\/li><\/ul>", "text": "arm 公司 / cortex 系列 / 条件码（小点，可能填空或简答一问）    arm 是一个公司 ， 只设计芯片，不生产芯片 （ip 授权）。   cortex 三个系列 ： a  = application（应用）、 r  = real-time（实时）、 m  = microcontroller（微控制器）； 自动化/嵌入式主要用 cortex-m 。   条件码 ：占用指令高 4 位， al = 1110 = always（永远执行） （其余不用记太复杂）。   arm 指令格式 ： cond(4) | 00 | i | opcode(4) | s | rn(4) | rd(4) | operand2(12) 。   arm 状态每条指令 32 位，thumb 状态 16 位 ；cisc 指令不定长。  "}, {"id": 27, "q": "常用总线：串口 / SPI / IIC 的特点", "stars": 1, "src": "录音提到\"要掌握\"", "chap": "第4章 总线", "html": "<div class=\"tbl\"><table><thead><tr><th>总线<\/th><th>类型<\/th><th>线数<\/th><th>关键特点<\/th><\/tr><\/thead><tbody><tr><td><strong>串口 UART / RS-232<\/strong><\/td><td><strong>异步<\/strong>串行，<strong>全双工<\/strong><\/td><td>2 根（TXD、RXD）+ GND<\/td><td>点对点；无时钟线，靠<strong>起始位/停止位<\/strong>同步；帧 = 起始位 + 数据位 + 可选校验位 + 停止位<\/td><\/tr><tr><td><strong>SPI<\/strong><\/td><td><strong>同步<\/strong>串行，<strong>全双工<\/strong><\/td><td>4 根（SCLK、MOSI、MISO、SS/NSS）<\/td><td>主从结构，<strong>片选选从机<\/strong>，<strong>高速<\/strong>，无应答、无地址<\/td><\/tr><tr><td><strong>IIC（I²C）<\/strong><\/td><td><strong>同步<\/strong>串行，<strong>半双工<\/strong><\/td><td>2 根（SDA 数据、SCL 时钟）<\/td><td>有<strong>器件地址<\/strong>（7 位）、有<strong>应答 ACK<\/strong>，支持多主多从，速度较低（100 k/400 kbps）<\/td><\/tr><\/tbody><\/table><\/div><p class=\"mn\"><strong>口诀<\/strong>：<strong>串口异步两根线、SPI 同步四根线全双工、IIC 两根线带地址和应答。<\/strong><\/p>", "text": "常用总线：串口 / spi / iic 的特点      总线  类型  线数  关键特点       串口 uart / rs-232    异步 串行， 全双工   2 根（txd、rxd）+ gnd  点对点；无时钟线，靠 起始位/停止位 同步；帧 = 起始位 + 数据位 + 可选校验位 + 停止位     spi    同步 串行， 全双工   4 根（sclk、mosi、miso、ss/nss）  主从结构， 片选选从机 ， 高速 ，无应答、无地址     iic（i²c）    同步 串行， 半双工   2 根（sda 数据、scl 时钟）  有 器件地址 （7 位）、有 应答 ack ，支持多主多从，速度较低（100 k/400 kbps）       口诀 ： 串口异步两根线、spi 同步四根线全双工、iic 两根线带地址和应答。  "}]}], "cheat": "<p><strong>1）异常向量表<\/strong>：0x00 复位｜0x04 未定义｜0x08 SWI｜0x0C 预取中止｜0x10 数据中止｜0x14 保留｜0x18 IRQ｜0x1C FIQ<br><strong>2）异常优先级<\/strong>：复位 &gt; 数据中止 &gt; FIQ &gt; IRQ &gt; 预取中止 &gt; 未定义 &gt; SWI<br><strong>3）模式标识<\/strong>：usr 10000｜fiq 10001｜irq 10010｜svc 10011｜abt 10111｜und 11011｜sys 11111（无 SPSR：usr、sys）<br><strong>4）复位后状态<\/strong>：M[4:0]=10011、I=1、F=1、T=0、PC=0x00000000<br><strong>5）NZCV<\/strong>：31 负、30 零、29 进、28 溢<br><strong>6）大小端<\/strong>：小端低位放低地址；大端高位放低地址；0x12345678 大端 = 12 34 56 78，小端 = 78 56 34 12<br><strong>7）异步帧<\/strong>：起始位（低 1 位）→ 数据位（5～8 位低位在前）→ 可选校验位 → 停止位（高 1/1.5/2 位）<br><strong>8）立即数<\/strong>：imm32 = imm8 ROR(2n)；#0xFF00 合法、#0x101 非法、#0x104 合法；替代用 MVN 或 LDR Rd,=常数<br><strong>9）SRAM/DRAM<\/strong>：六管触发器/单管+电容；SRAM 不刷新做 cache，DRAM 必需刷新做主存<br><strong>10）三大总线<\/strong>：AB 单向选地址（n 根寻址 2ⁿ）、DB 双向传数据、CB 传控制与状态<br><strong>口诀总表<\/strong><\/p><div class=\"tbl\"><table><thead><tr><th>主题<\/th><th>口诀<\/th><\/tr><\/thead><tbody><tr><td>嵌入式特点<\/td><td>专、裁、低、实、可、无<\/td><\/tr><tr><td>RISC/CISC 对比<\/td><td>思、令、路、流、控、软<\/td><\/tr><tr><td>哈佛 vs 冯<\/td><td>存分、线分、同时、DSP<\/td><\/tr><tr><td>总线为什么用<\/td><td>数、省、扩、标<\/td><\/tr><tr><td>中断处理<\/td><td>检、优、响、服、返<\/td><\/tr><tr><td>中断嵌套<\/td><td>开中断 + 优先级高<\/td><\/tr><tr><td>DMA 流程<\/td><td>请求 → HOLD → HLDA → 接管 → 中断通知<\/td><\/tr><tr><td>异常响应<\/td><td>存 LR、存 CPSR、改模式、跳向量<\/td><\/tr><tr><td>APB 桥<\/td><td>锁、译、转、隔<\/td><\/tr><tr><td>双工三例<\/td><td>广播 / 对讲机 / 电话；USB 半双工<\/td><\/tr><tr><td>同步 vs 异步<\/td><td>异步靠起停，同步靠时钟<\/td><\/tr><tr><td>寄存器<\/td><td>13 栈、14 连、15 程<\/td><\/tr><\/tbody><\/table><\/div><p><em>说明：本手册只覆盖<strong>简答题<\/strong>（8 小题 × 5 分）。计算题（进制转换、补码、MIPS、总线带宽、RAM 地址范围）、画图题（冯诺依曼框图、位/字扩展与 74LS138）和编程题（完整 ARM 汇编、1 加到 100）另见复习重点与模拟卷对应章节。<\/em><\/p>", "total": 27};
+const LS_DONE = 'wj-answer-done-v1', LS_THEME = 'wj-answer-theme';
+
+const state = { q:'', stars:0, done:new Set() };
+try { state.done = new Set(JSON.parse(localStorage.getItem(LS_DONE) || '[]')); } catch(e){}
+
+const main = document.getElementById('main');
+const toc  = document.getElementById('toc');
+const esc  = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STAR = n => '★'.repeat(n);
+
+/* ---------- 渲染主体 ---------- */
+function cardHTML(it){
+  return `<article class="card open" id="q-${it.id}" data-id="${it.id}" data-stars="${it.stars}" data-chap="${esc(it.chap)}">
+    <div class="head">
+      <span class="num">Q${it.id}</span>
+      <span class="stars" title="重要程度">${STAR(it.stars)}</span>
+      <span class="tag">${esc(it.chap)}</span>
+      ${it.src ? `<span class="tag src">${esc(it.src)}</span>` : ''}
+      <label class="master"><input type="checkbox" data-master="${it.id}"> 已掌握</label>
+    </div>
+    <h3 class="q">${esc(it.q)}<span class="chev"></span></h3>
+    <div class="body">${it.html}</div>
+    <button class="reveal" data-reveal="${it.id}">显示答案</button>
+  </article>`;
+}
+
+let html = '';
+html += `<section id="intro"><div class="sec-title">0 · 简答题拿分套路<small>先看 30 秒</small></div><div class="panel">${DATA.intro}</div></section>`;
+DATA.sections.forEach((sec, si) => {
+  html += `<section class="qsec" data-si="${si}"><div class="sec-title">${esc(sec.title)}<small class="cnt"></small></div>`;
+  sec.items.forEach(it => { html += cardHTML(it); });
+  html += `</section>`;
+});
+html += `<section id="cheat"><div class="sec-title">考前 10 分钟速览<small>只看这一页</small></div><div class="panel">${DATA.cheat}</div></section>`;
+html += `<div class="empty hide" id="empty">没有匹配的题目，换个关键词试试。</div>`;
+main.innerHTML = html;
+
+/* ---------- 侧栏目录 ---------- */
+(function buildToc(){
+  const byChap = new Map();
+  DATA.sections.forEach(sec => sec.items.forEach(it => {
+    if(!byChap.has(it.chap)) byChap.set(it.chap, []);
+    byChap.get(it.chap).push(it);
+  }));
+  let h = `<h4>快速跳转</h4>`;
+  h += `<a href="#intro"><span class="n">0</span><span class="t">拿分套路</span></a>`;
+  const order = [...byChap.keys()].sort((a,b)=>parseInt(a.replace(/\D/g,''))-parseInt(b.replace(/\D/g,'')) || a.localeCompare(b));
+  order.forEach(chap => {
+    h += `<h4>${esc(chap)}</h4>`;
+    byChap.get(chap).forEach(it => {
+      const short = it.q.length > 15 ? it.q.slice(0,15)+'…' : it.q;
+      h += `<a href="#q-${it.id}" data-toc="${it.id}" class="star${it.stars}" title="${esc(it.q)}"><span class="n">${it.id}</span><span class="t">${esc(short)}</span></a>`;
+    });
+  });
+  h += `<h4>收尾</h4><a href="#cheat"><span class="n">★</span><span class="t">考前速览页</span></a>`;
+  toc.innerHTML = h;
+})();
+
+const cards = [...document.querySelectorAll('.card')];
+const cardMap = new Map(cards.map(c => [Number(c.dataset.id), c]));
+
+/* ---------- 交互 ---------- */
+main.addEventListener('click', e => {
+  const rv = e.target.closest('[data-reveal]');
+  if(rv){ const c = rv.closest('.card'); c.classList.add('open'); return; }
+  const chev = e.target.closest('h3.q');
+  if(chev){ chev.closest('.card').classList.toggle('open'); }
+});
+main.addEventListener('change', e => {
+  const cb = e.target.closest('[data-master]');
+  if(!cb) return;
+  const id = Number(cb.dataset.master);
+  if(cb.checked) state.done.add(id); else state.done.delete(id);
+  saveDone(); paintDone();
+});
+
+function saveDone(){ try{ localStorage.setItem(LS_DONE, JSON.stringify([...state.done])); }catch(e){} }
+function paintDone(){
+  cards.forEach(c => {
+    const id = Number(c.dataset.id), on = state.done.has(id);
+    c.classList.toggle('done', on);
+    const cb = c.querySelector('[data-master]'); if(cb) cb.checked = on;
+  });
+  toc.querySelectorAll('[data-toc]').forEach(a => a.classList.toggle('done', state.done.has(Number(a.dataset.toc))));
+  const n = state.done.size, t = DATA.total;
+  document.getElementById('pbar').style.width = (t ? n/t*100 : 0) + '%';
+  document.getElementById('ptext').textContent = `已掌握 ${n} / ${t}`;
+}
+
+function applyFilter(){
+  const q = state.q.trim().toLowerCase();
+  const minStar = state.stars;
+  let visible = 0;
+  DATA.sections.forEach((sec, si) => {
+    let secVisible = 0;
+    sec.items.forEach(it => {
+      const c = cardMap.get(it.id);
+      const okQ = !q || it.text.includes(q) || (it.id + '' === q);
+      const okS = !minStar || it.stars >= minStar;
+      const show = okQ && okS;
+      c.classList.toggle('hide', !show);
+      if(show) secVisible++;
+    });
+    visible += secVisible;
+    const secEl = document.querySelector(`.qsec[data-si="${si}"]`);
+    secEl.style.display = secVisible ? '' : 'none';
+    const cnt = secEl.querySelector('.cnt');
+    if(cnt) cnt.textContent = secVisible ? `${secVisible} 题` : '';
+  });
+  document.getElementById('empty').classList.toggle('hide', visible > 0);
+  toc.querySelectorAll('[data-toc]').forEach(a => {
+    const id = Number(a.dataset.toc), c = cardMap.get(id);
+    a.style.display = c && !c.classList.contains('hide') ? '' : 'none';
+  });
+}
+
+document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; applyFilter(); });
+document.getElementById('starFilter').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  [...e.currentTarget.children].forEach(x => x.classList.toggle('on', x === b));
+  state.stars = Number(b.dataset.v);
+  applyFilter();
+});
+document.getElementById('foldAll').addEventListener('click', () => {
+  cards.forEach(c => { if(!c.classList.contains('hide')) c.classList.remove('open'); });
+  document.getElementById('main').scrollIntoView({behavior:'smooth', block:'start'});
+});
+document.getElementById('openAll').addEventListener('click', () => cards.forEach(c => c.classList.add('open')));
+document.getElementById('tocBtn').addEventListener('click', () => document.getElementById('side').classList.toggle('show'));
+document.addEventListener('keydown', e => {
+  if(e.key === '/' && document.activeElement.tagName !== 'INPUT'){ e.preventDefault(); document.getElementById('q').focus(); }
+  if(e.key === 'Escape'){ document.getElementById('q').value=''; state.q=''; applyFilter(); document.getElementById('q').blur(); }
+});
+
+/* 高亮跳转目标 */
+toc.addEventListener('click', e => {
+  const a = e.target.closest('a'); if(!a) return;
+  const id = a.dataset.toc;
+  if(id){
+    const c = cardMap.get(Number(id));
+    if(c){ c.classList.add('flash'); setTimeout(()=>c.classList.remove('flash'), 1200); }
+  }
+  if(window.innerWidth <= 900) document.getElementById('side').classList.remove('show');
+});
+
+/* 主题 */
+const themeBtn = document.getElementById('themeBtn');
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem(LS_THEME, t); }catch(e){}
+}
+(function initTheme(){
+  let t = null;
+  try{ t = localStorage.getItem(LS_THEME); }catch(e){}
+  if(!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  setTheme(t);
+})();
+themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+/* 初始化 */
+paintDone();
+applyFilter();
+</script>
+</body>
+</html>
